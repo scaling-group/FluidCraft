@@ -9,6 +9,8 @@
 
 [Scientific Computing and Intelligence Group (Scaling Group) @ NUS](https://scaling-group.github.io)
 
+[Project Page](https://scaling-group.github.io/fluidcraft/)
+
 </div>
 
 FluidCraft stands on two pillars. The **agent-native CFD solver** is built and optimized by AI agents for GPU speed,
