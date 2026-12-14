@@ -1,0 +1,389 @@
+{
+ "schema": "fluidcraft-slots/1",
+ "about": "The operator slots of the time step (level 3 of the harness): for each slot the reference-layer parameter that takes an option, the registry of named options, the contract every option keeps, the CUDA points (recipe Sub points of cuda/step3d/include/fluidcraft/step3d/recipe.h) and kernels that implement it, the tests that cover it, the catalogue entries it affects, and the criteria template that 'fluidcraft operator init' writes. Judge data: a candidate change does not edit this file.",
+ "pipeline": [
+  "criteria.frozen",
+  "ref.order",
+  "ref.order.heldout",
+  "cuda.lockstep",
+  "ref.triad",
+  "cuda.triad",
+  "cuda.determinism",
+  "option.off",
+  "regress.catalogue",
+  "perf.step"
+ ],
+ "slots": {
+  "convection": {
+   "what": "the momentum convection N(u) = sum_e d_e(u_e u_d) on the staggered grid",
+   "reference": {
+    "parameter": "convection",
+    "makers": [
+     "fluidcraft.ref.stepper.make_rhs",
+     "fluidcraft.ref.stepper.make_step",
+     "fluidcraft.ref.stepper.make_immersed_step",
+     "fluidcraft.ref.boundary.make_bounded_immersed_step"
+    ],
+    "registry": "fluidcraft.ref.ops.CONVECTION",
+    "options": [
+     "central",
+     "central_flux",
+     "quick",
+     "quick_limited",
+     "upwind1",
+     "weno3"
+    ],
+    "default": "fluidcraft.ref.ops.DEFAULT_CONVECTION",
+    "switch": {
+     "cli": "fluidcraft --convection <name>",
+     "context": "fluidcraft.ref.ops.default_convection(<name>)"
+    },
+    "bounded": "fluidcraft.ref.boundary.convection_for keeps the central scheme within EDGE_CELLS (3) cells of a bounded side"
+   },
+   "contract": [
+    "an option is a pure function convection(u, h) -> one array per component, of the shapes of u; jnp only, so jit, vmap, jvp and vjp apply",
+    "conservative: the fluxes sit where those of ops.convection_central sit and their differences telescope, so the sum of every component over a periodic grid is zero to round-off",
+    "the stencil reads at most two cells from the point along each direction (the wrap and the edge band of boundary.convection_for rely on it)",
+    "consistent: second order or better in the truncation error on smooth fields",
+    "the keys of ops.CONVECTION that exist and ops.DEFAULT_CONVECTION do not change; a new option is a new key"
+   ],
+   "cuda": {
+    "codes": "fluidcraft.cuda.schemes",
+    "points": [
+     {
+      "path": "3D core (Flow3D, bounded and periodic, and its modules: Swim3D, Rigid3D, Deform3D, Heat3D)",
+      "recipe": "flow stage, Sub::Candidate (momentum right-hand side of the predictor)",
+      "function": "face_value, rhs_upwind",
+      "files": [
+       "cuda/step3d/include/fluidcraft/step3d/flow.cuh",
+       "cuda/include/fluidcraft/scheme.h"
+      ],
+      "lockstep": "fluidcraft.harness.operators.device_check3d.check_rhs, fluidcraft.harness.operators.device_check3d.lockstep",
+      "tests": [
+       "tests/suite/test_cuda_step3d_bounded.py",
+       "tests/suite/test_cuda_step3d_periodic.py",
+       "tests/suite/test_school3d.py"
+      ]
+     },
+     {
+      "path": "2D steps (Flow2D, MovingBody2D)",
+      "recipe": "point functions",
+      "function": "face_value, momentum_rhs_upwind",
+      "files": [
+       "cuda/step2d/src/point.cuh"
+      ],
+      "tests": [
+       "tests/suite/test_cuda_step2d.py"
+      ]
+     }
+    ],
+    "rule": "a device path that lacks an option refuses its name (fluidcraft.cuda.schemes); it never falls back silently"
+   },
+   "kernels": {
+    "central": "fluidcraft.cuda.kernels.advect (forward, tangent, adjoint; tests/suite/test_cuda_kernels.py)"
+   },
+   "tests": [
+    "tests/suite/test_ops.py",
+    "tests/suite/test_schemes.py",
+    "tests/suite/test_quick_mode.py",
+    "tests/suite/test_default_convection.py",
+    "tests/suite/test_cuda_step3d_bounded.py"
+   ],
+   "affected_catalogue": [
+    "taylor-green-abc",
+    "taylor-couette-2d",
+    "schaefer-turek-2d",
+    "cylinder-re100-2d",
+    "oscillating-cylinder-2d",
+    "sphere-re100-3d",
+    "sphere-re300-3d",
+    "schaefer-turek-3d-1z",
+    "schaefer-turek-3d-3z",
+    "cube-natural-convection-3d"
+   ],
+   "criteria_template": {
+    "order": {
+     "operator": {
+      "what": "truncation error of N(u) on smooth periodic fields, 2D 16..256 and 3D 16..64 cells per 2 pi",
+      "norms": [
+       "l2",
+       "linf"
+      ],
+      "window": [
+       1.9,
+       2.1
+      ]
+     },
+     "heldout": {
+      "what": "the same on random manufactured fields drawn with the gate's nonce, unequal axes, 2D 4 grids and 3D 3 grids",
+      "draws": 2,
+      "norms": [
+       "l2",
+       "linf"
+      ],
+      "window": [
+       1.9,
+       2.1
+      ]
+     },
+     "step_space": {
+      "what": "the periodic step against exact Taylor-Green 2D (16..256) and ABC 3D (16..64), finest pair",
+      "keys": {
+       "spatial_2d": [
+        "l2_u",
+        "linf_u",
+        "l2_p"
+       ],
+       "spatial_3d": [
+        "l2_u",
+        "l2_p"
+       ]
+      },
+      "window": [
+       1.9,
+       2.1
+      ]
+     },
+     "step_time": {
+      "what": "the periodic step by self-convergence in time, Taylor-Green 2D on 64 cells, finest pair",
+      "keys": {
+       "temporal_2d": [
+        "l2_u",
+        "l2_p"
+       ]
+      },
+      "window": [
+       1.8,
+       2.2
+      ]
+     }
+    },
+    "triad": {
+     "jvp_fd_rel": 1e-06,
+     "dot_rel": 1e-12
+    },
+    "determinism": {
+     "repeat": "bitwise",
+     "vmap": "bitwise",
+     "device_repeat": "bitwise"
+    },
+    "device": {
+     "paths": [],
+     "rhs_rel": 1e-13,
+     "u_rel": 1e-12,
+     "phi_rel": 1e-12,
+     "boxes": [
+      "channel",
+      "periodic0"
+     ],
+     "steps": 6
+    },
+    "kernel": false,
+    "option_off": {
+     "baseline_passed": null,
+     "baseline_skipped": 8,
+     "new_test_files": []
+    },
+    "regression": {
+     "quick": [],
+     "full": []
+    },
+    "perf": {
+     "record_only": true
+    },
+    "unchanged_when_off": "every existing option and the default give the same bits as before; the full suite reproduces the baseline"
+   }
+  },
+  "immerse": {
+   "what": "the immersion of a body into the predicted field (BDIM mixing)",
+   "reference": {
+    "parameter": "immerse",
+    "makers": [
+     "fluidcraft.ref.stepper.make_immersed_step",
+     "fluidcraft.ref.boundary.make_bounded_immersed_step"
+    ],
+    "registry": null,
+    "options": [
+     "fluidcraft.ref.bdim.mix"
+    ],
+    "default": "fluidcraft.ref.bdim.mix",
+    "switch": null
+   },
+   "contract": [
+    "immerse(f, imm, h) -> field of the shapes of f",
+    "exactly f where mu0 = 1 and mu1 = 0 (away from the body)",
+    "affine in the body velocity (bdim.mix_linear is its derivative)"
+   ],
+   "cuda": {
+    "points": [
+     {
+      "path": "3D core",
+      "recipe": "flow stage, Sub::Immerse",
+      "files": [
+       "cuda/include/fluidcraft/bdim_mix.cuh"
+      ],
+      "tests": [
+       "tests/suite/test_cuda_step3d_bounded.py",
+       "tests/suite/test_bdim.py"
+      ]
+     }
+    ]
+   },
+   "kernels": {
+    "fluidcraft.ref.bdim.mix": "fluidcraft.cuda.kernels.bdim (forward, tangent, adjoint; tests/suite/test_cuda_kernels.py)"
+   },
+   "tests": [
+    "tests/suite/test_bdim.py",
+    "tests/suite/test_cuda_kernels.py"
+   ],
+   "affected_catalogue": [
+    "taylor-couette-2d",
+    "schaefer-turek-2d",
+    "cylinder-re100-2d",
+    "oscillating-cylinder-2d",
+    "sphere-re100-3d",
+    "sphere-re300-3d",
+    "schaefer-turek-3d-1z",
+    "schaefer-turek-3d-3z"
+   ],
+   "criteria_template": null
+  },
+  "closure": {
+   "what": "the field the momentum right-hand side reads near a body (none, or wall-consistent band values)",
+   "reference": {
+    "parameter": "closure",
+    "makers": [
+     "fluidcraft.ref.stepper.make_immersed_step",
+     "fluidcraft.ref.boundary.make_bounded_immersed_step"
+    ],
+    "registry": null,
+    "options": [
+     null,
+     "fluidcraft.ref.bdim.ghost",
+     "fluidcraft.ref.bdim.ghost_c1",
+     "fluidcraft.ref.bdim.history_free"
+    ],
+    "default": null,
+    "switch": null
+   },
+   "contract": [
+    "closure(u, imm, h) -> field the stencils read; u itself on fluid faces"
+   ],
+   "cuda": {
+    "points": [
+     {
+      "path": "3D core",
+      "recipe": "flow stage, Sub::PreStage / Sub::Fill",
+      "files": [
+       "cuda/step3d"
+      ],
+      "tests": [
+       "tests/suite/test_cuda_step3d_bounded.py"
+      ]
+     }
+    ]
+   },
+   "kernels": {},
+   "tests": [
+    "tests/suite/test_bdim.py"
+   ],
+   "affected_catalogue": [
+    "cylinder-re100-2d",
+    "oscillating-cylinder-2d"
+   ],
+   "criteria_template": null
+  },
+  "corrector": {
+   "what": "the form of the second Heun stage with a body",
+   "reference": {
+    "parameter": "corrector",
+    "makers": [
+     "fluidcraft.ref.stepper.make_immersed_step",
+     "fluidcraft.ref.boundary.make_bounded_immersed_step"
+    ],
+    "registry": "fluidcraft.ref.stepper.corrector_input",
+    "options": [
+     "once",
+     "remix"
+    ],
+    "default": "once",
+    "switch": null
+   },
+   "contract": [
+    "the corrector's input is the Heun average of the two stages, immersed once ('once') or again ('remix')"
+   ],
+   "cuda": {
+    "points": [
+     {
+      "path": "3D core",
+      "recipe": "flow stage 1, Sub::Candidate and Sub::Immerse",
+      "files": [
+       "cuda/step3d"
+      ],
+      "tests": [
+       "tests/suite/test_cuda_step3d_bounded.py"
+      ]
+     }
+    ]
+   },
+   "kernels": {},
+   "tests": [
+    "tests/suite/test_bdim.py"
+   ],
+   "affected_catalogue": [
+    "taylor-couette-2d",
+    "schaefer-turek-2d"
+   ],
+   "criteria_template": null
+  },
+  "precond": {
+   "what": "the preconditioner of the weighted pressure CG",
+   "reference": {
+    "parameter": "precond",
+    "makers": [
+     "fluidcraft.ref.boundary.make_bounded_immersed_step (step argument)",
+     "fluidcraft.ref.poisson.make_preconditioner"
+    ],
+    "registry": "fluidcraft.ref.poisson.make_preconditioner",
+    "options": [
+     "mg",
+     "fft"
+    ],
+    "default": "mg",
+    "switch": null
+   },
+   "contract": [
+    "r -> approx A^{-1} r, symmetric positive definite, so CG stays CG",
+    "changes iterations and round-off, not the converged solution beyond the CG tolerance"
+   ],
+   "cuda": {
+    "points": [
+     {
+      "path": "3D core",
+      "recipe": "flow stage, Sub::EllipticStart and Sub::EllipticSolve",
+      "files": [
+       "cuda/poisson3d",
+       "cuda/step3d"
+      ],
+      "tests": [
+       "tests/suite/test_cuda_poisson3d.py",
+       "tests/suite/test_multigrid.py"
+      ]
+     }
+    ]
+   },
+   "kernels": {
+    "red-black Gauss-Seidel smoother": "fluidcraft.cuda.kernels.smoother (tests/suite/test_cuda_kernels.py)"
+   },
+   "tests": [
+    "tests/suite/test_poisson.py",
+    "tests/suite/test_multigrid.py",
+    "tests/suite/test_cuda_kernels.py"
+   ],
+   "affected_catalogue": [
+    "every catalogue entry"
+   ],
+   "criteria_template": null
+  }
+ }
+}

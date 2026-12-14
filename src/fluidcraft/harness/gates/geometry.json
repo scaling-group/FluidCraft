@@ -1,0 +1,13 @@
+{
+ "about": "Thresholds of the geometry gates (fluidcraft.harness.gates.geometry). The same numbers are the defaults of fluidcraft.geometry.gates.THRESHOLDS; a test keeps the two equal.",
+ "gates": {
+  "geom.trace": {"threshold": {"max_relative_difference": 1e-12}},
+  "geom.eikonal": {"threshold": {"max_residual": 0.05, "max_kink_share": 0.05}},
+  "geom.normal": {"threshold": {"max_angle_deg": 5.0, "max_unit_error": 1e-6}},
+  "geom.thickness": {"threshold": {"min_cells": 3.0, "max_thin_share": 0.01, "anchor_allowance": 0.01}},
+  "geom.clearance": {"threshold": {"anchor_fraction": 0.85}},
+  "geom.closed": {"threshold": {"max_projection_cells": 0.1, "max_wrong_way_share": 0.0}},
+  "geom.volume": {"levels": [1], "required": false, "when": ["cases/*/geometry.py", "cases/*/case.toml"],
+                  "threshold": {"max_relative_error": 0.01}}
+ }
+}

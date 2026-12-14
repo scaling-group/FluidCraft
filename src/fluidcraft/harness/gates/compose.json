@@ -1,0 +1,125 @@
+{
+ "schema": "fluidcraft-gates-compose/1",
+ "about": "Judge-side thresholds and module table of the L2 (composition) gate. A candidate cannot change this file: the gate reads it from the judge checkout. Points are the labels of the CUDA recipe (cuda/step3d/include/fluidcraft/step3d/recipe.h, step_points()).",
+ "points": [
+  "pre-step",
+  "scalar 1",
+  "flow 1 pre-stage", "flow 1 candidate", "flow 1 fill", "flow 1 immerse", "flow 1 compat",
+  "flow 1 elliptic-start", "flow 1 elliptic-solve", "flow 1 couple", "flow 1 project", "flow 1 post-stage",
+  "flow 2 pre-stage", "flow 2 candidate", "flow 2 fill", "flow 2 immerse", "flow 2 compat",
+  "flow 2 elliptic-start", "flow 2 elliptic-solve", "flow 2 couple", "flow 2 project", "flow 2 post-stage",
+  "scalar 2",
+  "post-step"
+ ],
+ "steps": {
+  "step3d.Flow3D": {
+   "modules": ["time", "boundary", "momentum", "immersion", "projection"],
+   "invariants": ["divergence"],
+   "catalogue": [],
+   "tests": ["tests/suite/test_cuda_step3d.py", "tests/suite/test_cuda_step3d_bounded.py"]
+  }
+ },
+ "modules": {
+  "heat3d.Heat3D": {
+   "recipe_name": "temperature",
+   "allowed": ["scalar 1", "scalar 2", "flow 1 pre-stage", "flow 2 pre-stage", "post-step"],
+   "required": ["scalar 1", "scalar 2", "post-step"],
+   "coupling": {"buoyancy": ["flow 1 pre-stage", "flow 2 pre-stage"]},
+   "invariants": ["heat_balance"],
+   "catalogue": ["cube-natural-convection-3d", "coldplate-hotspot-3d", "chip-micropillars-3d"],
+   "tests": ["tests/suite/test_cuda_heat3d.py", "tests/suite/test_cuda_heat3d_coupled.py"],
+   "source": "cuda/step3d/src/heat.cu, TemperatureModule::record"
+  },
+  "rigid3d.Rigid3D": {
+   "recipe_name": "rigid",
+   "allowed": ["pre-step", "post-step",
+               "flow 1 pre-stage", "flow 1 immerse", "flow 1 elliptic-solve", "flow 1 couple", "flow 1 project", "flow 1 post-stage",
+               "flow 2 pre-stage", "flow 2 immerse", "flow 2 elliptic-solve", "flow 2 couple", "flow 2 project", "flow 2 post-stage"],
+   "required": ["pre-step", "post-step"],
+   "coupling": {},
+   "invariants": ["stops"],
+   "limits": {"bodies": 4, "unknowns": 8},
+   "catalogue": ["settling-sphere-3d", "bileaflet-valve-3d"],
+   "tests": ["tests/suite/test_cuda_rigid3d.py"],
+   "source": "cuda/step3d/src/rigid.cu, Rigid::Impl::record"
+  },
+  "deform3d.Deform3D": {
+   "recipe_name": "deform",
+   "allowed": ["post-step",
+               "flow 1 pre-stage", "flow 1 immerse", "flow 1 compat",
+               "flow 2 pre-stage", "flow 2 immerse", "flow 2 compat"],
+   "required": ["post-step"],
+   "coupling": {},
+   "invariants": [],
+   "catalogue": ["left-heart-3d"],
+   "tests": ["tests/suite/test_cuda_deform3d.py"],
+   "source": "cuda/step3d/src/deform.cu"
+  },
+  "swim3d.Swim3D": {
+   "recipe_name": "swim",
+   "allowed": ["pre-step", "post-step",
+               "flow 1 pre-stage", "flow 1 immerse", "flow 1 compat", "flow 1 elliptic-start", "flow 1 elliptic-solve",
+               "flow 1 couple", "flow 1 project", "flow 1 post-stage",
+               "flow 2 pre-stage", "flow 2 immerse", "flow 2 compat", "flow 2 elliptic-start", "flow 2 elliptic-solve",
+               "flow 2 couple", "flow 2 project", "flow 2 post-stage"],
+   "required": ["pre-step", "post-step"],
+   "coupling": {},
+   "invariants": [],
+   "rules": {"fringe": "a swimming body needs the non-periodic window that follows the lead swimmer's centroid with damping zones on its open sides (Swim3D fringe=...), never a periodic box"},
+   "lockstep_rule": "flip",
+   "catalogue": ["eel-3d"],
+   "tests": [],
+   "source": "cuda/step3d/src/swim.cu"
+  },
+  "ib3d.MarkerIB2D": {
+   "recipe_name": "ib",
+   "allowed": ["pre-step", "post-step", "flow 1 elliptic-solve", "flow 1 couple", "flow 2 elliptic-solve", "flow 2 couple"],
+   "required": ["pre-step", "post-step"],
+   "coupling": {},
+   "invariants": [],
+   "catalogue": [],
+   "tests": ["tests/suite/test_cuda_ib3d.py"],
+   "source": "cuda/step3d/src/ib_couple.cu"
+  }
+ },
+ "lockstep": {
+  "steps": 20,
+  "noise": 0.02,
+  "fields": {
+   "velocity": {"max_rel": 1e-10, "source": "design section 4.3 (compose.lockstep): relative difference per step at most 1e-10 in fp64 with CG verify 1e-10"},
+   "temperature": {"max_rel": 1e-10, "source": "as velocity"},
+   "body": {"max_rel": 1e-10, "source": "as velocity"},
+   "potential": {"max_rel": 1e-8, "source": "potential on the live cells whose largest face weight is at least 1e-6, both means removed (tests/suite/test_cuda_rigid3d.py: weakly linked cells are set by the last bits of their weights)"}
+  },
+  "iterations": "equal",
+  "tolerance": 1e-10,
+  "rules": {
+   "flip": {
+    "round_off": 1e-10,
+    "min_steps": 4,
+    "bound": 1e-5,
+    "single_seeds": 4,
+    "factor": 10,
+    "source": "the swimmer lock-step rule of K4 (fluidcraft.cases.common.eel_setup_3d.flip_rule), with the flip shown by the reference itself: the swept-section distance takes the nearest section by a fixed number of golden-section steps, so when two body states differ in the last bits a face near the surface can change its normal by 1e-6 to 1e-5 and the velocities then differ by about 1e-8. Single steps from the same state (single_seeds seeds) within round_off with equal CG iterations, or, where one is not (each twin forms its own stage-2 state inside the step, so the states can differ in the last bits), the reference started one ulp away moves at least 1/factor as far from itself in that step; the run within round_off for at least min_steps steps, CG equal until then, below bound throughout; once it leaves round-off, the reference started one unit in the last place away (up and down) must leave round-off too, and the run's largest difference is at most factor times the reference's largest difference from itself"
+   }
+  }
+ },
+ "invariants": {
+  "divergence": {"max": 1e-06, "unit": "max |D u| h / U over the live cells", "source": "catalogue metrics of schaefer-turek-3d-1z and -3z (rows[*].max_div)"},
+  "heat_balance": {"max": 1e-06, "unit": "|change of the heat content - dt (sources + side fluxes)| / (dt sum |sources|), closed boxes", "source": "conservative fluxes; the residual of two implicit solves at the CG tolerance 1e-10 bounds the balance well below this"},
+  "stops": {"max": 1e-12, "unit": "largest excursion of a hinge angle beyond its stops (rad)", "source": "the stops are clamps of the step"}
+ },
+ "required": ["compose.manifest", "compose.recipe", "compose.lockstep", "compose.repeat", "compose.invariants",
+              "compose.isolation", "regress.affected"],
+ "gates": {
+  "compose.manifest": {"levels": [2], "required": true, "when": "cases/*/compose.toml", "evidence": "E1"},
+  "compose.recipe": {"levels": [2], "required": true, "when": "cases/*/compose.toml", "evidence": "E2"},
+  "compose.lockstep": {"levels": [2], "required": true, "when": "cases/*/compose.toml", "evidence": "E2"},
+  "compose.repeat": {"levels": [2], "required": true, "when": "cases/*/compose.toml", "evidence": "E1"},
+  "compose.invariants": {"levels": [2], "required": true, "when": "cases/*/compose.toml", "evidence": "E3"},
+  "compose.isolation": {"levels": [2], "required": true, "when": "cases/*/compose.toml", "evidence": "E3"},
+  "regress.affected": {"levels": [2], "required": true, "when": "cases/*/compose.toml", "evidence": "E3"}
+ },
+ "protected": ["cuda/", "src/fluidcraft/cuda/", "src/fluidcraft/ref/", "src/fluidcraft/cuda/kernels/",
+               "src/fluidcraft/harness/", "tests/"]
+}

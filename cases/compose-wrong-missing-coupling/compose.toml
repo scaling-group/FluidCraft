@@ -1,0 +1,15 @@
+# Deliberately wrong L2 composition (negative check of the gate): the manifest and the reference twin couple the
+# temperature to the flow by buoyancy, the device composition leaves the coupling out (Heat3D without buoyancy).
+# Expected: compose.recipe and compose.lockstep fail.
+
+[composition]
+name = "wrong-missing-coupling"
+step = "step3d.Flow3D"
+setup = "fluidcraft.cases.common.compositions_3d:cylinder_heat"
+reference = "fluidcraft.ref.buoyancy.make_step"
+params = { cells = 28, ghost = 2, cylinder = [0.5, 0.4, 0.15], ratio = 10.0, cs = 2.0, source = 4.0, wall_flux = 0.5, gravity = [0.0, -1.0, 0.0], beta = 1.0, t_ref = 0.5, convection = "quick", device_buoyancy = false }
+
+[[modules]]
+cls = "heat3d.Heat3D"
+args = { buoyancy = true, scheme = "limited" }
+points = ["scalar *", "flow * pre-stage", "post-step"]

@@ -1,0 +1,15 @@
+# Level-1 example: the oscillating cylinder (oscillating-cylinder-2d, bench case oscillating_cylinder_2d.run) at Re 35, KC 1, the case's
+# recorded variant `re35kc1` (reference values: Dutsch et al. 1998, table 2, and Wang's small-KC theory).
+# The catalogue's validated results are at Re 100, KC 5 only, so this variant is `outside` the envelope: Re is
+# 0.46 decades and KC 0.70 decades away from the recorded values, more than the 0.3 decades of `adjacent`.
+# That is expected and instructive: `certify --spec` runs it and reports "new result, verification checks only,
+# not validated", with the distance on record. Every other knob keeps its default; the numerical knobs the
+# catalogue records with one value (the wall shift) are set by the anchor.
+
+[case]
+anchor = "oscillating-cylinder-2d"
+bench = "oscillating_cylinder_2d.run"
+level = 1
+
+[knobs]
+case = "re35kc1"

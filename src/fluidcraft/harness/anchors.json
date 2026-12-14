@@ -1,0 +1,1690 @@
+{
+ "schema": "fluidcraft-anchors/1",
+ "about": "The validation case behind each staged case's options: the same solver settings run on a grid ladder and compared with published results. A new case run with the same settings is taken to be as accurate as its validation case at the same grid; the options quote those numbers. Values come from recorded runs on one H200 (their records are kept with the development repository).",
+ "anchors": {
+  "cylinder-re100-2d": {
+   "bench": "cylinder_re100_2d.run",
+   "plan": "staged",
+   "catalogue": "cylinder-re100-2d",
+   "title": "Fixed circular cylinder, Re 100, unconfined (blockage 1.25%)",
+   "settings": {
+    "lu": 20.0,
+    "ld": 25.5,
+    "height": 80.0,
+    "re": 100.0,
+    "convection": "central",
+    "t_end": 300.0,
+    "window": 60.0
+   },
+   "unit": "D/h",
+   "quantities": {
+    "St": {
+     "label": "Strouhal number",
+     "range": [
+      0.162,
+      0.167
+     ],
+     "sources": [
+      "Stansby & Slaouti 1993",
+      "Anagnostopoulos 1994",
+      "Henderson 1995",
+      "Zhou, So & Lam 1999",
+      "Shiels, Leonard & Roshko 2001"
+     ]
+    },
+    "C_D": {
+     "label": "mean drag coefficient",
+     "range": [
+      1.325,
+      1.34
+     ],
+     "sources": [
+      "Park, Kwon & Choi 1998 (KSME Int. J. 12)",
+      "Kang 2003 (Phys. Fluids 15)",
+      "Ding, Shu, Yeo & Xu 2004 (Comput. Methods Appl. Mech. Eng. 193)",
+      "Lee, Yang & Yoon 2007 (KSME)",
+      "Park, Jo & Choe 2014 (arXiv:1401.6513)"
+     ]
+    },
+    "C_L": {
+     "label": "lift coefficient amplitude",
+     "range": [
+      0.28,
+      0.33
+     ],
+     "sources": [
+      "Park, Kwon & Choi 1998 (KSME Int. J. 12)",
+      "Kang 2003 (Phys. Fluids 15)",
+      "Ding, Shu, Yeo & Xu 2004 (Comput. Methods Appl. Mech. Eng. 193)",
+      "Lee, Yang & Yoon 2007 (KSME)",
+      "Park, Jo & Choe 2014 (arXiv:1401.6513)"
+     ]
+    }
+   },
+   "ladder": [
+    {
+     "d": 8,
+     "St": 0.159761,
+     "C_D": 1.423498,
+     "C_L": 0.285,
+     "cells": 232960,
+     "ms_per_step": 4.693
+    },
+    {
+     "d": 12,
+     "St": 0.165107,
+     "C_D": 1.346085,
+     "C_L": 0.289968,
+     "cells": 524160,
+     "ms_per_step": 6.541
+    },
+    {
+     "d": 16,
+     "St": 0.166599,
+     "C_D": 1.321697,
+     "C_L": 0.289848,
+     "cells": 931840,
+     "ms_per_step": 10.424
+    },
+    {
+     "d": 24,
+     "St": 0.167278,
+     "C_D": 1.317772,
+     "C_L": 0.300261,
+     "cells": 2096640,
+     "ms_per_step": 17.271
+    },
+    {
+     "d": 32,
+     "St": 0.167359,
+     "C_D": 1.321107,
+     "C_L": 0.307849,
+     "cells": 3727360,
+     "ms_per_step": 29.285
+    }
+   ],
+   "box": {
+    "lu": 20.0,
+    "ld": 25.5,
+    "height": 80.0
+   },
+   "numerics": {}
+  },
+  "sphere-re100-3d": {
+   "bench": "sphere_3d.run",
+   "plan": "run",
+   "catalogue": "sphere-re100-3d",
+   "title": "Fixed sphere in a uniform stream, Re 100 (steady wake), box 16 D x 6 D x 6 D",
+   "settings": {
+    "re": 100.0,
+    "lateral": 6.0,
+    "length": 16.0,
+    "upstream": 4.0,
+    "walls": [
+     "shift"
+    ],
+    "convection": "central",
+    "t_end": 25.0
+   },
+   "box": {
+    "lateral": 6.0,
+    "length": 16.0,
+    "upstream": 4.0
+   },
+   "physics": [
+    "re"
+   ],
+   "unit": "D/h",
+   "quantities": {
+    "C_D": {
+     "label": "drag coefficient",
+     "range": [
+      1.084,
+      1.1
+     ],
+     "sources": [
+      "Fornberg",
+      "Johnson & Patel",
+      "Kim, Kim & Choi",
+      "Mittal",
+      "Liska & Colonius"
+     ]
+    }
+   },
+   "note": "Values are those of the 6 D box itself, as a run with these settings gives them; a measured box correction (x0.9799) brings them to an unbounded sphere and is not applied here.",
+   "ladder": [
+    {
+     "d": 16,
+     "set": {
+      "d": [
+       16
+      ]
+     },
+     "C_D": 1.1597,
+     "cells": 2244344,
+     "steps": 1600,
+     "ms_per_step": 35.3
+    },
+    {
+     "d": 24,
+     "set": {
+      "d": [
+       24
+      ]
+     },
+     "C_D": 1.1378,
+     "cells": 7702648,
+     "steps": 2400,
+     "ms_per_step": 129.0
+    },
+    {
+     "d": 32,
+     "set": {
+      "d": [
+       32
+      ]
+     },
+     "C_D": 1.1311,
+     "cells": 18411000,
+     "steps": 3200,
+     "ms_per_step": 291.0
+    }
+   ],
+   "result": {
+    "C_D": "rows.0.steady.c_d"
+   },
+   "numerics": {
+    "walls": [
+     "shift"
+    ]
+   }
+  },
+  "oscillating-cylinder-2d": {
+   "bench": "oscillating_cylinder_2d.run",
+   "plan": "run",
+   "catalogue": "oscillating-cylinder-2d",
+   "title": "Cylinder oscillating in line in fluid at rest, Re 100, KC 5, square box of 15.5 D with walls",
+   "settings": {
+    "case": "re100kc5",
+    "L": 15.5,
+    "shift": true,
+    "conv": "central",
+    "convection": "central"
+   },
+   "box": {
+    "L": 15.5
+   },
+   "physics": [
+    "case"
+   ],
+   "unit": "D/h",
+   "quantities": {
+    "c_d": {
+     "label": "drag coefficient (in-line force)",
+     "range": [
+      2.09,
+      2.1
+     ],
+     "sources": [
+      "Duetsch, Durst, Becker & Lienhart 1998",
+      "Uzunoglu, Tan & Price 2001",
+      "Yuan, Zhong & Zhang 2015",
+      "Yuan & Zhong 2016"
+     ]
+    },
+    "c_i": {
+     "label": "added-mass coefficient",
+     "range": [
+      1.45,
+      1.47
+     ],
+     "sources": [
+      "Duetsch, Durst, Becker & Lienhart 1998",
+      "Uzunoglu, Tan & Price 2001",
+      "Yuan, Zhong & Zhang 2015",
+      "Yuan & Zhong 2016"
+     ]
+    }
+   },
+   "note": "Values are those of the 15.5 D box, as a run with these settings gives them (before the measured domain correction). The step times on 16 to 64 cells per diameter are those of the same grids without the wall shift; on 128 the two agree to 0.4%.",
+   "ladder": [
+    {
+     "d": 16,
+     "set": {
+      "d": [
+       16
+      ]
+     },
+     "c_d": 2.25861,
+     "c_i": 1.56797,
+     "cells": 61504,
+     "steps": 8280,
+     "ms_per_step": 3.7
+    },
+    {
+     "d": 32,
+     "set": {
+      "d": [
+       32
+      ]
+     },
+     "c_d": 2.13941,
+     "c_i": 1.49287,
+     "cells": 246016,
+     "steps": 16440,
+     "ms_per_step": 4.62
+    },
+    {
+     "d": 64,
+     "set": {
+      "d": [
+       64
+      ]
+     },
+     "c_d": 2.11645,
+     "c_i": 1.47464,
+     "cells": 984064,
+     "steps": 32880,
+     "ms_per_step": 10.88
+    },
+    {
+     "d": 128,
+     "set": {
+      "d": [
+       128
+      ]
+     },
+     "c_d": 2.11078,
+     "c_i": 1.47006,
+     "cells": 3936256,
+     "steps": 65760,
+     "ms_per_step": 36.16
+    }
+   ],
+   "result": {
+    "c_d": "results.0.analysis.c_d",
+    "c_i": "results.0.analysis.c_i"
+   },
+   "numerics": {
+    "shift": true,
+    "conv": "central"
+   }
+  },
+  "heated-cylinder-2d-re20-pr0.7": {
+   "bench": "heated_cylinder_2d.run",
+   "plan": "run",
+   "catalogue": "heated-cylinder-2d",
+   "title": "Heated cylinder in cross-flow (isothermal wall), Re 20, Pr 0.7, box 61 D x 61 D",
+   "settings": {
+    "re": 20.0,
+    "pr": 0.7,
+    "wall": "isothermal",
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0,
+    "shift": true,
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0
+   },
+   "physics": [
+    "re",
+    "pr",
+    "wall"
+   ],
+   "unit": "D/h",
+   "quantities": {
+    "Nu": {
+     "label": "mean Nusselt number",
+     "range": [
+      2.4087,
+      2.54
+     ],
+     "sources": [
+      "Bharti, Chhabra & Eswaran 2007 (Table 3)",
+      "Lange, Durst & Breuer 1998",
+      "Dennis, Hudson & Smith 1968; Badr; Soares, Ferreira & Chhabra 2005 (as tabulated by Bharti, Chhabra & Eswaran 2007)"
+     ]
+    }
+   },
+   "note": "Values and step times of runs on one H200 with the QUICK momentum scheme, steady state.",
+   "ladder": [
+    {
+     "d": 16,
+     "set": {
+      "d": [
+       16
+      ]
+     },
+     "Nu": 2.43395,
+     "cells": 952576,
+     "steps": 12505,
+     "ms_per_step": 4.625
+    },
+    {
+     "d": 24,
+     "set": {
+      "d": [
+       24
+      ]
+     },
+     "Nu": 2.43904,
+     "cells": 2143296,
+     "steps": 35497,
+     "ms_per_step": 8.242
+    },
+    {
+     "d": 32,
+     "set": {
+      "d": [
+       32
+      ]
+     },
+     "Nu": 2.44118,
+     "cells": 3810304,
+     "steps": 53300,
+     "ms_per_step": 13.495
+    }
+   ],
+   "result": {
+    "Nu": "rows.0.nusselt"
+   },
+   "numerics": {
+    "shift": true,
+    "conv": "quick"
+   }
+  },
+  "heated-cylinder-2d-re20-pr7": {
+   "bench": "heated_cylinder_2d.run",
+   "plan": "run",
+   "catalogue": "heated-cylinder-2d",
+   "title": "Heated cylinder in cross-flow (isothermal wall), Re 20, Pr 7, box 61 D x 61 D",
+   "settings": {
+    "re": 20.0,
+    "pr": 7.0,
+    "wall": "isothermal",
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0,
+    "shift": true,
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0
+   },
+   "physics": [
+    "re",
+    "pr",
+    "wall"
+   ],
+   "unit": "D/h",
+   "quantities": {
+    "Nu": {
+     "label": "mean Nusselt number (a reading of a plot, 5.15 +- 0.2)",
+     "range": [
+      4.95,
+      5.35
+     ],
+     "sources": [
+      "Bharti, Chhabra & Eswaran 2007 (Fig. 4, isothermal wall, read off the plot as 5.15; reading precision about +-0.2)"
+     ]
+    }
+   },
+   "note": "The range is a reading of a plot, about +-0.2 wide, so every grid lies inside it. Step times are those of the Pr 0.7 runs of the same Re, grid and box on one H200 (the Pr 7 runs shared one H200 among six runs); the D/h 48 run has no such time.",
+   "ladder": [
+    {
+     "d": 16,
+     "set": {
+      "d": [
+       16
+      ]
+     },
+     "Nu": 5.1138,
+     "cells": 952576,
+     "steps": 13530,
+     "ms_per_step": 4.625,
+     "ms_from": "the Pr 0.7 run of the same Re, grid and box on one H200"
+    },
+    {
+     "d": 24,
+     "set": {
+      "d": [
+       24
+      ]
+     },
+     "Nu": 5.11428,
+     "cells": 2143296,
+     "steps": 40107,
+     "ms_per_step": 8.242,
+     "ms_from": "the Pr 0.7 run of the same Re, grid and box on one H200"
+    },
+    {
+     "d": 32,
+     "set": {
+      "d": [
+       32
+      ]
+     },
+     "Nu": 5.12038,
+     "cells": 3810304,
+     "steps": 54120,
+     "ms_per_step": 13.495,
+     "ms_from": "the Pr 0.7 run of the same Re, grid and box on one H200"
+    },
+    {
+     "d": 48,
+     "set": {
+      "d": [
+       48
+      ]
+     },
+     "Nu": 5.12817,
+     "cells": 8573184,
+     "steps": 129080
+    }
+   ],
+   "result": {
+    "Nu": "rows.0.nusselt"
+   },
+   "numerics": {
+    "shift": true,
+    "conv": "quick"
+   }
+  },
+  "heated-cylinder-2d-re40-pr0.7": {
+   "bench": "heated_cylinder_2d.run",
+   "plan": "run",
+   "catalogue": "heated-cylinder-2d",
+   "title": "Heated cylinder in cross-flow (isothermal wall), Re 40, Pr 0.7, box 61 D x 61 D",
+   "settings": {
+    "re": 40.0,
+    "pr": 0.7,
+    "wall": "isothermal",
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0,
+    "shift": true,
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0
+   },
+   "physics": [
+    "re",
+    "pr",
+    "wall"
+   ],
+   "unit": "D/h",
+   "quantities": {
+    "Nu": {
+     "label": "mean Nusselt number",
+     "range": [
+      3.2,
+      3.48
+     ],
+     "sources": [
+      "Bharti, Chhabra & Eswaran 2007 (Table 3)",
+      "Lange, Durst & Breuer 1998",
+      "Dennis, Hudson & Smith 1968; Badr; Soares, Ferreira & Chhabra 2005 (as tabulated by Bharti, Chhabra & Eswaran 2007)"
+     ]
+    }
+   },
+   "note": "Values and step times of runs on one H200 with the QUICK momentum scheme, steady state.",
+   "ladder": [
+    {
+     "d": 16,
+     "set": {
+      "d": [
+       16
+      ]
+     },
+     "Nu": 3.22838,
+     "cells": 952576,
+     "steps": 8832,
+     "ms_per_step": 4.763
+    },
+    {
+     "d": 24,
+     "set": {
+      "d": [
+       24
+      ]
+     },
+     "Nu": 3.23924,
+     "cells": 2143296,
+     "steps": 19635,
+     "ms_per_step": 8.691
+    },
+    {
+     "d": 32,
+     "set": {
+      "d": [
+       32
+      ]
+     },
+     "Nu": 3.24363,
+     "cells": 3810304,
+     "steps": 35670,
+     "ms_per_step": 13.365
+    }
+   ],
+   "result": {
+    "Nu": "rows.0.nusselt"
+   },
+   "numerics": {
+    "shift": true,
+    "conv": "quick"
+   }
+  },
+  "heated-cylinder-2d-re40-pr7": {
+   "bench": "heated_cylinder_2d.run",
+   "plan": "run",
+   "catalogue": "heated-cylinder-2d",
+   "title": "Heated cylinder in cross-flow (isothermal wall), Re 40, Pr 7, box 61 D x 61 D",
+   "settings": {
+    "re": 40.0,
+    "pr": 7.0,
+    "wall": "isothermal",
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0,
+    "shift": true,
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {
+    "lu": 30.5,
+    "ld": 30.5,
+    "height": 61.0
+   },
+   "physics": [
+    "re",
+    "pr",
+    "wall"
+   ],
+   "unit": "D/h",
+   "quantities": {
+    "Nu": {
+     "label": "mean Nusselt number (a reading of a plot, 7.2 +- 0.2)",
+     "range": [
+      7.0,
+      7.4
+     ],
+     "sources": [
+      "Bharti, Chhabra & Eswaran 2007 (Fig. 4, isothermal wall, read off the plot as 7.2; reading precision about +-0.2)"
+     ]
+    }
+   },
+   "note": "The range is a reading of a plot, about +-0.2 wide, so every grid lies inside it. Step times are those of the Pr 0.7 runs of the same Re, grid and box on one H200 (the Pr 7 runs shared one H200 among six runs); the D/h 48 run has no such time.",
+   "ladder": [
+    {
+     "d": 16,
+     "set": {
+      "d": [
+       16
+      ]
+     },
+     "Nu": 7.33327,
+     "cells": 952576,
+     "steps": 17536,
+     "ms_per_step": 4.763,
+     "ms_from": "the Pr 0.7 run of the same Re, grid and box on one H200"
+    },
+    {
+     "d": 24,
+     "set": {
+      "d": [
+       24
+      ]
+     },
+     "Nu": 7.1417,
+     "cells": 2143296,
+     "steps": 34188,
+     "ms_per_step": 8.691,
+     "ms_from": "the Pr 0.7 run of the same Re, grid and box on one H200"
+    },
+    {
+     "d": 32,
+     "set": {
+      "d": [
+       32
+      ]
+     },
+     "Nu": 7.12031,
+     "cells": 3810304,
+     "steps": 55760,
+     "ms_per_step": 13.365,
+     "ms_from": "the Pr 0.7 run of the same Re, grid and box on one H200"
+    },
+    {
+     "d": 48,
+     "set": {
+      "d": [
+       48
+      ]
+     },
+     "Nu": 7.12519,
+     "cells": 8573184,
+     "steps": 130002
+    }
+   ],
+   "result": {
+    "Nu": "rows.0.nusselt"
+   },
+   "numerics": {
+    "shift": true,
+    "conv": "quick"
+   }
+  },
+  "lid-driven-cavity-2d-re100": {
+   "bench": "lid_driven_cavity_2d.run",
+   "plan": "run",
+   "catalogue": "lid-driven-cavity-2d",
+   "title": "Lid-driven square cavity, Re 100: centreline velocity extrema",
+   "settings": {
+    "re": 100.0,
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {},
+   "physics": [
+    "re"
+   ],
+   "unit": "N",
+   "quantities": {
+    "u_min": {
+     "label": "minimum of u on x = 1/2",
+     "range": [
+      -0.2140424,
+      -0.2140424
+     ],
+     "sources": [
+      "Botella & Peyret 1998 (Chebyshev collocation, N = 160, Table 2; mirrored onto a lid moving in +x)"
+     ]
+    },
+    "v_max": {
+     "label": "maximum of v on y = 1/2",
+     "range": [
+      0.1795728,
+      0.1795728
+     ],
+     "sources": [
+      "Botella & Peyret 1998 (Chebyshev collocation, N = 160, Table 2; mirrored onto a lid moving in +x)"
+     ]
+    },
+    "v_min": {
+     "label": "minimum of v on y = 1/2",
+     "range": [
+      -0.253803,
+      -0.253803
+     ],
+     "sources": [
+      "Botella & Peyret 1998 (Chebyshev collocation, N = 160, Table 2; mirrored onto a lid moving in +x)"
+     ]
+    }
+   },
+   "note": "Times are wall seconds on one A40 (compilation included) while four runs shared it; each finer grid started from the coarser grid's steady state, while a run of the design starts from rest. The design brings them to this machine through the calibration step of both GPUs, so they are rough.",
+   "machine": {
+    "device": "A40",
+    "ns_per_cell_step": 4.35,
+    "calibration": "fluidcraft cost calibrate on an A40 (docs/gpus.md), against the H200 record 0.416"
+   },
+   "ladder": [
+    {
+     "d": 128,
+     "set": {
+      "n": [
+       128
+      ]
+     },
+     "u_min": -0.2138394,
+     "v_max": 0.1793959,
+     "v_min": -0.2536654,
+     "cells": 16384,
+     "steps": 32775,
+     "seconds": 200.9
+    },
+    {
+     "d": 256,
+     "set": {
+      "n": [
+       256
+      ]
+     },
+     "u_min": -0.2139913,
+     "v_max": 0.1795287,
+     "v_min": -0.2537687,
+     "cells": 65536,
+     "steps": 57673,
+     "seconds": 410.0
+    },
+    {
+     "d": 512,
+     "set": {
+      "n": [
+       512
+      ]
+     },
+     "u_min": -0.2140295,
+     "v_max": 0.1795617,
+     "v_min": -0.2537945,
+     "cells": 262144,
+     "steps": 188748,
+     "seconds": 2230.0
+    }
+   ],
+   "result": {
+    "u_min": "runs.0.measured.u_min.0",
+    "v_max": "runs.0.measured.v_max.0",
+    "v_min": "runs.0.measured.v_min.0"
+   },
+   "numerics": {
+    "conv": "quick"
+   }
+  },
+  "lid-driven-cavity-2d-re1000": {
+   "bench": "lid_driven_cavity_2d.run",
+   "plan": "run",
+   "catalogue": "lid-driven-cavity-2d",
+   "title": "Lid-driven square cavity, Re 1000: centreline velocity extrema",
+   "settings": {
+    "re": 1000.0,
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {},
+   "physics": [
+    "re"
+   ],
+   "unit": "N",
+   "quantities": {
+    "u_min": {
+     "label": "minimum of u on x = 1/2",
+     "range": [
+      -0.3885698,
+      -0.3885698
+     ],
+     "sources": [
+      "Botella & Peyret 1998 (Chebyshev collocation, N = 160, Table 11; mirrored onto a lid moving in +x)"
+     ]
+    },
+    "v_max": {
+     "label": "maximum of v on y = 1/2",
+     "range": [
+      0.3769447,
+      0.3769447
+     ],
+     "sources": [
+      "Botella & Peyret 1998 (Chebyshev collocation, N = 160, Table 11; mirrored onto a lid moving in +x)"
+     ]
+    },
+    "v_min": {
+     "label": "minimum of v on y = 1/2",
+     "range": [
+      -0.5270771,
+      -0.5270771
+     ],
+     "sources": [
+      "Botella & Peyret 1998 (Chebyshev collocation, N = 160, Table 11; mirrored onto a lid moving in +x)"
+     ]
+    }
+   },
+   "note": "Times are wall seconds on one A40 (compilation included) while four runs shared it; each finer grid started from the coarser grid's steady state, while a run of the design starts from rest. The design brings them to this machine through the calibration step of both GPUs, so they are rough.",
+   "machine": {
+    "device": "A40",
+    "ns_per_cell_step": 4.35,
+    "calibration": "fluidcraft cost calibrate on an A40 (docs/gpus.md), against the H200 record 0.416"
+   },
+   "ladder": [
+    {
+     "d": 128,
+     "set": {
+      "n": [
+       128
+      ]
+     },
+     "u_min": -0.3849558,
+     "v_max": 0.3734216,
+     "v_min": -0.5221553,
+     "cells": 16384,
+     "steps": 58368,
+     "seconds": 415.4
+    },
+    {
+     "d": 256,
+     "set": {
+      "n": [
+       256
+      ]
+     },
+     "u_min": -0.3876057,
+     "v_max": 0.3760091,
+     "v_min": -0.5257752,
+     "cells": 65536,
+     "steps": 74752,
+     "seconds": 830.1
+    },
+    {
+     "d": 512,
+     "set": {
+      "n": [
+       512
+      ]
+     },
+     "u_min": -0.3883212,
+     "v_max": 0.3767033,
+     "v_min": -0.5267439,
+     "cells": 262144,
+     "steps": 115390,
+     "seconds": 1471.9
+    }
+   ],
+   "result": {
+    "u_min": "runs.0.measured.u_min.0",
+    "v_max": "runs.0.measured.v_max.0",
+    "v_min": "runs.0.measured.v_min.0"
+   },
+   "numerics": {
+    "conv": "quick"
+   }
+  },
+  "lid-driven-cavity-2d-re2500": {
+   "bench": "lid_driven_cavity_2d.run",
+   "plan": "run",
+   "catalogue": "lid-driven-cavity-2d",
+   "title": "Lid-driven square cavity, Re 2500: primary vortex",
+   "settings": {
+    "re": 2500.0,
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {},
+   "physics": [
+    "re"
+   ],
+   "unit": "N",
+   "quantities": {
+    "psi": {
+     "label": "stream function at the primary vortex centre",
+     "range": [
+      -0.12147,
+      -0.12147
+     ],
+     "sources": [
+      "Erturk, Corke & Gokcol 2005 (Tables II-III, Richardson-extrapolated; vorticity sign as Ghia)"
+     ]
+    },
+    "omega": {
+     "label": "vorticity at the primary vortex centre",
+     "range": [
+      1.976117,
+      1.976117
+     ],
+     "sources": [
+      "Erturk, Corke & Gokcol 2005 (Tables II-III, Richardson-extrapolated; vorticity sign as Ghia)"
+     ]
+    }
+   },
+   "note": "Times are wall seconds on one A40 (compilation included) while four runs shared it; each finer grid started from the coarser grid's steady state, while a run of the design starts from rest. The design brings them to this machine through the calibration step of both GPUs, so they are rough.",
+   "machine": {
+    "device": "A40",
+    "ns_per_cell_step": 4.35,
+    "calibration": "fluidcraft cost calibrate on an A40 (docs/gpus.md), against the H200 record 0.416"
+   },
+   "ladder": [
+    {
+     "d": 128,
+     "set": {
+      "n": [
+       128
+      ]
+     },
+     "psi": -0.1192328,
+     "omega": 1.945013,
+     "cells": 16384,
+     "steps": 149504,
+     "seconds": 1744.2
+    },
+    {
+     "d": 256,
+     "set": {
+      "n": [
+       256
+      ]
+     },
+     "psi": -0.1208393,
+     "omega": 1.966993,
+     "cells": 65536,
+     "steps": 194560,
+     "seconds": 1241.8
+    },
+    {
+     "d": 512,
+     "set": {
+      "n": [
+       512
+      ]
+     },
+     "psi": -0.1212928,
+     "omega": 1.973262,
+     "cells": 262144,
+     "steps": 288768,
+     "seconds": 1225.2
+    }
+   ],
+   "result": {
+    "psi": "runs.0.measured.primary.psi",
+    "omega": "runs.0.measured.primary.omega"
+   },
+   "numerics": {
+    "conv": "quick"
+   }
+  },
+  "cavity-natural-convection-ra1e3": {
+   "bench": "cavity_natural_convection_2d.run",
+   "plan": "run",
+   "catalogue": "cavity-natural-convection-2d",
+   "title": "Differentially heated square cavity, Ra 1e3, Pr 0.71, domain walls",
+   "settings": {
+    "ra": 1000.0,
+    "pr": 0.71,
+    "walls": "domain",
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {},
+   "physics": [
+    "ra",
+    "pr"
+   ],
+   "unit": "N",
+   "quantities": {
+    "nu0": {
+     "label": "mean Nusselt number on the hot wall (one source)",
+     "range": [
+      1.117,
+      1.117
+     ],
+     "sources": [
+      "de Vahl Davis 1983"
+     ]
+    },
+    "nu_max": {
+     "label": "largest local Nusselt number on the hot wall (one source)",
+     "range": [
+      1.505,
+      1.505
+     ],
+     "sources": [
+      "de Vahl Davis 1983"
+     ]
+    },
+    "u_max": {
+     "label": "largest u on the vertical mid-line (kappa / H) (one source)",
+     "range": [
+      3.649,
+      3.649
+     ],
+     "sources": [
+      "de Vahl Davis 1983"
+     ]
+    },
+    "w_max": {
+     "label": "largest w on the horizontal mid-line (kappa / H) (one source)",
+     "range": [
+      3.697,
+      3.697
+     ],
+     "sources": [
+      "de Vahl Davis 1983"
+     ]
+    }
+   },
+   "note": "Values and step times of runs on one H200 with the QUICK momentum scheme, steady state; each finer grid started from the coarser grid's steady state, which shortened it (a run of the design from a single grid starts from rest and the conduction profile). One source at this Rayleigh number: its values are point references.",
+   "ladder": [
+    {
+     "d": 32,
+     "set": {
+      "n": [
+       32
+      ]
+     },
+     "nu0": 1.12003,
+     "nu_max": 1.51527,
+     "u_max": 3.6628,
+     "w_max": 3.71078,
+     "cells": 1024,
+     "steps": 4048,
+     "ms_per_step": 1.073
+    },
+    {
+     "d": 64,
+     "set": {
+      "n": [
+       64
+      ]
+     },
+     "nu0": 1.11835,
+     "nu_max": 1.50859,
+     "u_max": 3.65257,
+     "w_max": 3.70045,
+     "cells": 4096,
+     "steps": 14720,
+     "ms_per_step": 0.98
+    },
+    {
+     "d": 128,
+     "set": {
+      "n": [
+       128
+      ]
+     },
+     "nu0": 1.11793,
+     "nu_max": 1.50688,
+     "u_max": 3.6502,
+     "w_max": 3.69823,
+     "cells": 16384,
+     "steps": 58860,
+     "ms_per_step": 0.934
+    }
+   ],
+   "result": {
+    "nu0": "rows.0.nu0",
+    "nu_max": "rows.0.nu_max.0",
+    "u_max": "rows.0.u_max.0",
+    "w_max": "rows.0.w_max.0"
+   },
+   "numerics": {
+    "walls": "domain",
+    "conv": "quick"
+   }
+  },
+  "cavity-natural-convection-ra1e4": {
+   "bench": "cavity_natural_convection_2d.run",
+   "plan": "run",
+   "catalogue": "cavity-natural-convection-2d",
+   "title": "Differentially heated square cavity, Ra 1e4, Pr 0.71, domain walls",
+   "settings": {
+    "ra": 10000.0,
+    "pr": 0.71,
+    "walls": "domain",
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {},
+   "physics": [
+    "ra",
+    "pr"
+   ],
+   "unit": "N",
+   "quantities": {
+    "nu0": {
+     "label": "mean Nusselt number on the hot wall",
+     "range": [
+      2.238,
+      2.24475
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    },
+    "nu_max": {
+     "label": "largest local Nusselt number on the hot wall",
+     "range": [
+      3.528,
+      3.53087
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    },
+    "u_max": {
+     "label": "largest u on the vertical mid-line (kappa / H)",
+     "range": [
+      16.178,
+      16.1802
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    },
+    "w_max": {
+     "label": "largest w on the horizontal mid-line (kappa / H)",
+     "range": [
+      19.617,
+      19.6295
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    }
+   },
+   "note": "Values and step times of runs on one H200 with the QUICK momentum scheme, steady state; each finer grid started from the coarser grid's steady state, which shortened it (a run of the design from a single grid starts from rest and the conduction profile).",
+   "ladder": [
+    {
+     "d": 64,
+     "set": {
+      "n": [
+       64
+      ]
+     },
+     "nu0": 2.25054,
+     "nu_max": 3.55088,
+     "u_max": 16.1896,
+     "w_max": 19.6406,
+     "cells": 4096,
+     "steps": 10718,
+     "ms_per_step": 1.575
+    },
+    {
+     "d": 128,
+     "set": {
+      "n": [
+       128
+      ]
+     },
+     "nu0": 2.24625,
+     "nu_max": 3.53607,
+     "u_max": 16.1851,
+     "w_max": 19.6304,
+     "cells": 16384,
+     "steps": 24206,
+     "ms_per_step": 1.064
+    },
+    {
+     "d": 256,
+     "set": {
+      "n": [
+       256
+      ]
+     },
+     "nu0": 2.24518,
+     "nu_max": 3.53232,
+     "u_max": 16.1837,
+     "w_max": 19.6289,
+     "cells": 65536,
+     "steps": 89340,
+     "ms_per_step": 0.953
+    }
+   ],
+   "result": {
+    "nu0": "rows.0.nu0",
+    "nu_max": "rows.0.nu_max.0",
+    "u_max": "rows.0.u_max.0",
+    "w_max": "rows.0.w_max.0"
+   },
+   "numerics": {
+    "walls": "domain",
+    "conv": "quick"
+   }
+  },
+  "cavity-natural-convection-ra1e5": {
+   "bench": "cavity_natural_convection_2d.run",
+   "plan": "run",
+   "catalogue": "cavity-natural-convection-2d",
+   "title": "Differentially heated square cavity, Ra 1e5, Pr 0.71, domain walls",
+   "settings": {
+    "ra": 100000.0,
+    "pr": 0.71,
+    "walls": "domain",
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {},
+   "physics": [
+    "ra",
+    "pr"
+   ],
+   "unit": "N",
+   "quantities": {
+    "nu0": {
+     "label": "mean Nusselt number on the hot wall",
+     "range": [
+      4.509,
+      4.52164
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    },
+    "nu_max": {
+     "label": "largest local Nusselt number on the hot wall",
+     "range": [
+      7.717,
+      7.72013
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    },
+    "u_max": {
+     "label": "largest u on the vertical mid-line (kappa / H)",
+     "range": [
+      34.73,
+      34.7399
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    },
+    "w_max": {
+     "label": "largest w on the horizontal mid-line (kappa / H)",
+     "range": [
+      68.59,
+      68.6396
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990"
+     ]
+    }
+   },
+   "note": "Values and step times of runs on one H200 with the QUICK momentum scheme, steady state; each finer grid started from the coarser grid's steady state, which shortened it (a run of the design from a single grid starts from rest and the conduction profile).",
+   "ladder": [
+    {
+     "d": 64,
+     "set": {
+      "n": [
+       64
+      ]
+     },
+     "nu0": 4.56059,
+     "nu_max": 7.90646,
+     "u_max": 34.8704,
+     "w_max": 68.6955,
+     "cells": 4096,
+     "steps": 8778,
+     "ms_per_step": 1.734
+    },
+    {
+     "d": 128,
+     "set": {
+      "n": [
+       128
+      ]
+     },
+     "nu0": 4.53133,
+     "nu_max": 7.76664,
+     "u_max": 34.7742,
+     "w_max": 68.6685,
+     "cells": 16384,
+     "steps": 17670,
+     "ms_per_step": 1.174
+    },
+    {
+     "d": 256,
+     "set": {
+      "n": [
+       256
+      ]
+     },
+     "nu0": 4.52406,
+     "nu_max": 7.73187,
+     "u_max": 34.749,
+     "w_max": 68.646,
+     "cells": 65536,
+     "steps": 58875,
+     "ms_per_step": 1.011
+    }
+   ],
+   "result": {
+    "nu0": "rows.0.nu0",
+    "nu_max": "rows.0.nu_max.0",
+    "u_max": "rows.0.u_max.0",
+    "w_max": "rows.0.w_max.0"
+   },
+   "numerics": {
+    "walls": "domain",
+    "conv": "quick"
+   }
+  },
+  "cavity-natural-convection-ra1e6": {
+   "bench": "cavity_natural_convection_2d.run",
+   "plan": "run",
+   "catalogue": "cavity-natural-convection-2d",
+   "title": "Differentially heated square cavity, Ra 1e6, Pr 0.71, domain walls",
+   "settings": {
+    "ra": 1000000.0,
+    "pr": 0.71,
+    "walls": "domain",
+    "conv": "quick",
+    "convection": "quick"
+   },
+   "box": {},
+   "physics": [
+    "ra",
+    "pr"
+   ],
+   "unit": "N",
+   "quantities": {
+    "nu0": {
+     "label": "mean Nusselt number on the hot wall",
+     "range": [
+      8.817,
+      8.8252
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990",
+      "Le Quere 1991"
+     ]
+    },
+    "nu_max": {
+     "label": "largest local Nusselt number on the hot wall",
+     "range": [
+      17.536,
+      17.925
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990",
+      "Le Quere 1991"
+     ]
+    },
+    "u_max": {
+     "label": "largest u on the vertical mid-line (kappa / H)",
+     "range": [
+      64.63,
+      64.8367
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990",
+      "Le Quere 1991"
+     ]
+    },
+    "w_max": {
+     "label": "largest w on the horizontal mid-line (kappa / H)",
+     "range": [
+      219.36,
+      220.559
+     ],
+     "sources": [
+      "de Vahl Davis 1983",
+      "Hortmann, Peric & Scheuerer 1990",
+      "Le Quere 1991"
+     ]
+    }
+   },
+   "note": "Values and step times of runs on one H200 with the QUICK momentum scheme, steady state; each finer grid started from the coarser grid's steady state, which shortened it (a run of the design from a single grid starts from rest and the conduction profile).",
+   "ladder": [
+    {
+     "d": 128,
+     "set": {
+      "n": [
+       128
+      ]
+     },
+     "nu0": 8.88654,
+     "nu_max": 18.0169,
+     "u_max": 65.1322,
+     "w_max": 221.27,
+     "cells": 16384,
+     "steps": 39116,
+     "ms_per_step": 1.606
+    },
+    {
+     "d": 256,
+     "set": {
+      "n": [
+       256
+      ]
+     },
+     "nu0": 8.84049,
+     "nu_max": 17.6561,
+     "u_max": 64.9094,
+     "w_max": 220.707,
+     "cells": 65536,
+     "steps": 49170,
+     "ms_per_step": 1.056
+    },
+    {
+     "d": 512,
+     "set": {
+      "n": [
+       512
+      ]
+     },
+     "nu0": 8.82903,
+     "nu_max": 17.5662,
+     "u_max": 64.8534,
+     "w_max": 220.596,
+     "cells": 262144,
+     "steps": 148900,
+     "ms_per_step": 1.345
+    }
+   ],
+   "result": {
+    "nu0": "rows.0.nu0",
+    "nu_max": "rows.0.nu_max.0",
+    "u_max": "rows.0.u_max.0",
+    "w_max": "rows.0.w_max.0"
+   },
+   "numerics": {
+    "walls": "domain",
+    "conv": "quick"
+   }
+  },
+  "naca0012-2d": {
+   "bench": "naca0012_2d.run",
+   "plan": "run",
+   "catalogue": "naca0012-2d",
+   "title": "Airfoil (NACA 0012) at Re 1000 and 10 degrees angle of attack, unsteady wake, static nested grids",
+   "settings": {
+    "re": 1000.0,
+    "te": "sharp",
+    "shift": true,
+    "conv": "quick",
+    "convection": "quick",
+    "t_end": 100.0
+   },
+   "box": {},
+   "physics": [
+    "re",
+    "te"
+   ],
+   "unit": "c/h",
+   "quantities": {
+    "C_l": {
+     "label": "mean lift coefficient on [60, 100]",
+     "range": [
+      0.41642,
+      0.41642
+     ],
+     "sources": [
+      "our OpenFOAM run in the same box (medium grid, closed trailing edge, mean over [60, 100])"
+     ]
+    },
+    "C_d": {
+     "label": "mean drag coefficient on [60, 100]",
+     "range": [
+      0.16533,
+      0.16533
+     ],
+     "sources": [
+      "our OpenFOAM run in the same box (medium grid, closed trailing edge, mean over [60, 100])"
+     ]
+    },
+    "f": {
+     "label": "shedding frequency f c / U",
+     "range": [
+      0.8686,
+      0.8686
+     ],
+     "sources": [
+      "our OpenFOAM run in the same box (medium grid, closed trailing edge, mean over [60, 100])"
+     ]
+    }
+   },
+   "note": "References are our OpenFOAM run in the same 39.8 c box; the published values of Kurtulus (fine grid C_l 0.4188, C_d 0.1651) and Mittal & Tezduyar 1994 (0.4192, 0.1647) lie between it and the finest grid here. Two grids: the lift changed by 1.78% between them. QUICK convection (central diverges on these nested grids). Values and step times of runs on one H200 to t = 100.",
+   "ladder": [
+    {
+     "d": 90,
+     "set": {
+      "n": [
+       90
+      ]
+     },
+     "C_l": 0.41344,
+     "C_d": 0.1689,
+     "f": 0.8632,
+     "cells": 147016,
+     "steps": 45000,
+     "ms_per_step": 33.9
+    },
+    {
+     "d": 180,
+     "set": {
+      "n": [
+       180
+      ]
+     },
+     "C_l": 0.42079,
+     "C_d": 0.16576,
+     "f": 0.87301,
+     "cells": 499096,
+     "steps": 90000,
+     "ms_per_step": 50.3
+    }
+   ],
+   "result": {
+    "C_l": "rows.0.statistics.c_l_mean",
+    "C_d": "rows.0.statistics.c_d_mean",
+    "f": "rows.0.statistics.frequency"
+   },
+   "numerics": {
+    "conv": "quick",
+    "shift": true
+   }
+  },
+  "cylinder-re3900-3d": {
+   "bench": "cylinder_re3900_3d.run",
+   "plan": "run",
+   "catalogue": "cylinder-re3900-3d",
+   "title": "Fixed circular cylinder at Re 3900, periodic span pi D, box 20 D x 20 D, no turbulence model (nz: cells across the span)",
+   "settings": {
+    "re": 3900.0,
+    "span": 3.141592653589793,
+    "conv": "quick",
+    "convection": "quick",
+    "t": 300.0,
+    "setup": "cpu"
+   },
+   "box": {
+    "span": 3.141592653589793
+   },
+   "physics": [
+    "re"
+   ],
+   "unit": "nz",
+   "quantities": {
+    "C_D": {
+     "label": "mean drag coefficient",
+     "range": [
+      0.99,
+      1.04
+     ],
+     "sources": [
+      "Kravchenko & Moin 2000 (Phys. Fluids 12, Table II: LES case II)",
+      "experiments as tabulated by Kravchenko & Moin 2000 (Table II)"
+     ]
+    },
+    "St": {
+     "label": "Strouhal number",
+     "range": [
+      0.208,
+      0.215
+     ],
+     "sources": [
+      "Parnaudeau, Carlier, Heitz & Lamballais 2008 (Phys. Fluids 20, Table II: HR LES, hot wire, PIV)",
+      "Kravchenko & Moin 2000 (Phys. Fluids 12, Table II: LES case II)",
+      "experiments as tabulated by Kravchenko & Moin 2000 (Table II)"
+     ]
+    },
+    "minus_C_pb": {
+     "label": "base pressure coefficient -C_pb",
+     "range": [
+      0.88,
+      0.94
+     ],
+     "sources": [
+      "Kravchenko & Moin 2000 (Phys. Fluids 12, Table II: LES case II)",
+      "experiments as tabulated by Kravchenko & Moin 2000 (Table II)"
+     ]
+    },
+    "L_r": {
+     "label": "recirculation length L_r / D",
+     "range": [
+      1.18,
+      1.67
+     ],
+     "sources": [
+      "Parnaudeau, Carlier, Heitz & Lamballais 2008 (Phys. Fluids 20, Table II: HR LES, hot wire, PIV)",
+      "earlier results as tabulated by Parnaudeau et al. 2008 (Table II, Lourenco & Shih; their LR LES over 250 periods, p. 085101-10)"
+     ]
+    }
+   },
+   "note": "Runs on one H200 to t = 300 with QUICK convection and the immersion set up on the CPU; means over [50, 300] (55 and 54 shedding periods). Times are the whole runs (set-up, compilation and the samples every 0.5 D/U included; the steps alone took 79.7 and 230.8 ms). No grid lies within 1% of all four ranges: at nz 128 L_r is about 7% above the largest published value, C_D 3.9% and St 1.9% above theirs. The central scheme diverges at nz 128.",
+   "ladder": [
+    {
+     "d": 96,
+     "set": {
+      "nz": [
+       96
+      ]
+     },
+     "C_D": 1.01283,
+     "St": 0.226177,
+     "minus_C_pb": 0.801981,
+     "L_r": 2.19192,
+     "cells": 39198720,
+     "steps": 36952,
+     "ms_per_step": 79.69,
+     "seconds": 3526
+    },
+    {
+     "d": 128,
+     "set": {
+      "nz": [
+       128
+      ]
+     },
+     "C_D": 1.08021,
+     "St": 0.219044,
+     "minus_C_pb": 0.900486,
+     "L_r": 1.78172,
+     "cells": 88391680,
+     "steps": 48954,
+     "ms_per_step": 230.8,
+     "seconds": 17695
+    }
+   ],
+   "result": {
+    "C_D": "rows.0.analysis.c_d_mean",
+    "St": "rows.0.analysis.st",
+    "minus_C_pb": "rows.0.analysis.minus_c_pb",
+    "L_r": "rows.0.analysis.l_r"
+   },
+   "numerics": {
+    "conv": "quick"
+   }
+  }
+ }
+}

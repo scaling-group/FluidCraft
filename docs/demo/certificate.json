@@ -1,0 +1,49 @@
+{
+ "certificate": "fluidcraft-certificate/1",
+ "case": "oscillating_cylinder.B3",
+ "catalogue_id": "oscillating-cylinder",
+ "catalogue_status": "validated",
+ "mode": "quick",
+ "source": "run",
+ "checks": [
+  {
+   "name": "ran",
+   "value": true,
+   "threshold": "the case returned a report",
+   "verdict": "pass"
+  },
+  {
+   "name": "finite",
+   "value": {
+    "source": "the case's checks and the quick rule",
+    "flags": {
+     "finite": true
+    }
+   },
+   "threshold": "every final state and listed result finite",
+   "verdict": "pass"
+  },
+  {
+   "name": "quick_reference",
+   "value": null,
+   "threshold": null,
+   "verdict": "n/a",
+   "note": "no quick-grid reference on record for this case"
+  }
+ ],
+ "verdict": "pass",
+ "convection_default": "quick",
+ "environment": {
+  "jax": "0.12.0.1",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64": true,
+  "python": "3.13.12",
+  "host": "<host>"
+ },
+ "seconds": 38.2269929000031,
+ "report_sha256": "bdc4286182cbb1aa68c2571ff62cf9ca811af88c1b78597ffb75a129da1be9ae",
+ "says": "the run is healthy by these checks; validation is the catalogue entry with its sources"
+}

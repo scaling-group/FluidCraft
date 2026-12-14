@@ -1,0 +1,159 @@
+{
+ "schema": "fluidcraft-operator-criteria/1",
+ "name": "weno3",
+ "slot": "convection",
+ "option": "weno3",
+ "description": "weno3: a WENO-type QUICK for the convection slot. The advected value at a flux point is a nonlinear combination of the two two-point candidates inside QUICK's stencil, q0 = (3 c - up) / 2 and q1 = (c + dn) / 2, with QUICK's linear weights d0 = 1/4 and d1 = 3/4 (d0 q0 + d1 q1 is QUICK); WENO-Z weights alpha_k = d_k (1 + tau / (beta_k + eps)), beta0 = (c - up)^2, beta1 = (dn - c)^2, tau = |beta0 - beta1|, eps = h^2. Smooth data gives QUICK up to O(h) changes of the weights; at a jump the weight of the candidate across it goes to zero. Fluxes and advecting velocities are those of ops.make_convection_upwind.",
+ "order": {
+  "operator": {
+   "what": "truncation error of N(u) on smooth periodic fields, 2D 16..256 and 3D 16..64 cells per 2 pi",
+   "norms": [
+    "l2",
+    "linf"
+   ],
+   "window": [
+    1.9,
+    2.1
+   ],
+   "baseline": {
+    "quick": {
+     "2d": {
+      "l2": 2.0,
+      "linf": 2.0006
+     },
+     "3d": {
+      "l2": 1.9977,
+      "linf": 1.9902
+     }
+    },
+    "source": "measured on the CPU before the option existed (the L3 walkthrough's record)"
+   }
+  },
+  "heldout": {
+   "what": "the same on random manufactured fields drawn with the gate's nonce, unequal axes, 2D 4 grids and 3D 4 grids",
+   "draws": 2,
+   "norms": [
+    "l2",
+    "linf"
+   ],
+   "window": [
+    1.85,
+    2.15
+   ],
+   "why": "held-out 3D boxes have 48 to 84 cells on the finest grid, nearer the pre-asymptotic range: finest-pair orders measured before the option existed were 1.98 to 2.03 (quick) and 1.97 to 1.98 (central); revision 3: the 3D ladder has 4 grids, because on 3 grids the WENO weights' extra error on the coarsest grid shows as a finest-pair order above the window on steep held-out fields (2.351 on one draw; 2.044 with a fourth grid, where weno3's error equals QUICK's)",
+   "levels": {
+    "2d": 4,
+    "3d": 4
+   }
+  },
+  "step_space": {
+   "what": "the periodic step against exact Taylor-Green 2D (16..256) and ABC 3D (16..64), finest pair",
+   "keys": {
+    "spatial_2d": [
+     "l2_u",
+     "linf_u",
+     "l2_p"
+    ],
+    "spatial_3d": [
+     "l2_u",
+     "l2_p"
+    ]
+   },
+   "window": [
+    1.9,
+    2.1
+   ],
+   "windows": {
+    "l2_u": [
+     1.9,
+     5.0
+    ],
+    "linf_u": [
+     1.9,
+     5.0
+    ],
+    "l2_p": [
+     1.9,
+     2.1
+    ]
+   },
+   "why": "the step's velocity error with QUICK decreases faster than second order on these grids (finest pair, measured before the option existed: 2D l2_u 2.59, linf_u 2.20; 3D l2_u 4.28): QUICK's convection error is larger on coarse grids and is still giving way to the second-order error of the rest of the step. The lower bound 1.9 is the criterion; the upper bound only excludes nonsense. Pressure: quick 2.03 (2D), 2.06 (3D)."
+  },
+  "step_time": {
+   "what": "the periodic step by self-convergence in time, Taylor-Green 2D on 64 cells, finest pair",
+   "keys": {
+    "temporal_2d": [
+     "l2_u",
+     "l2_p"
+    ]
+   },
+   "window": [
+    1.8,
+    2.2
+   ]
+  }
+ },
+ "triad": {
+  "jvp_fd_rel": 1e-06,
+  "dot_rel": 1e-12,
+  "why": "the reference operator is jnp with abs and divisions; JVP against central differences (best step) and the dot-product test of the VJP; quick measured 6e-14 and 2e-15, quick_limited 1.4e-10 and 8e-15"
+ },
+ "determinism": {
+  "repeat": "bitwise",
+  "vmap": "bitwise",
+  "device_repeat": "bitwise"
+ },
+ "device": {
+  "paths": [
+   "core3d"
+  ],
+  "rhs_rel": 1e-13,
+  "u_rel": 1e-12,
+  "phi_rel": 1e-12,
+  "boxes": [
+   "channel",
+   "periodic0"
+  ],
+  "steps": 6,
+  "why": "the 3D step takes the option (Step3D only; Step3DM, nest3d and the 2D steps refuse its name); the tolerances are those the existing schemes meet in tests/suite/test_cuda_step3d_bounded.py (rhs 1e-13, step 1e-12)"
+ },
+ "kernel": false,
+ "option_off": {
+  "baseline_passed": 1187,
+  "baseline_skipped": 8,
+  "baseline_source": "the full suite of the base commit",
+  "new_test_files": [
+   "tests/suite/test_weno3.py",
+   "tests/suite/test_operator_gate.py"
+  ]
+ },
+ "regression": {
+  "quick": [
+   "b13.B13",
+   "b2.B2",
+   "b3.B3",
+   "b18.B18",
+   "b22.B22",
+   "xc.XC1",
+   "xc3z.XC3"
+  ],
+  "quick_why": "the affected catalogue entries whose runs take the default convection scheme (taylor-green-abc names central, cube-natural-convection-3d names quick, so neither sees the option)",
+  "full": [
+   {
+    "case": "b18.B18",
+    "run": "python -m fluidcraft.bench.b18 case=fixed,d=16,height=80,lu=20,coarse=16,tfixed=300 --convection weno3",
+    "path": "analysis.fixed.st",
+    "range": [
+     0.162,
+     0.167
+    ],
+    "source": "catalogue cylinder-re100: Strouhal number of the fixed cylinder at Re 100, five sources"
+   }
+  ]
+ },
+ "perf": {
+  "record_only": true,
+  "what": "seconds per call of the reference operator (2D 256^2, 3D 64^3) against quick; ns per cell-step of Step3D on a periodic 64x128x128 box against quick, one H200, median of three"
+ },
+ "unchanged_when_off": "ops.CONVECTION gains the key weno3; no existing key, no default and no existing device code path changes its result: the full suite reproduces the baseline (1187 passed, 8 skipped with the same reasons) plus the new tests"
+}

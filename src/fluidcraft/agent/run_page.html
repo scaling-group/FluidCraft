@@ -1,0 +1,606 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>FluidCraft run</title><style>
+body{font-family:system-ui,sans-serif;margin:1.2rem auto;color:#1d2733;max-width:1100px;padding:0 1rem}
+h1{font-size:1.35rem;margin:.2rem 0}h2{font-size:1.05rem;margin:1.2rem 0 .4rem}
+.sub{color:#5a6775;font-size:.9rem}table{border-collapse:collapse;width:100%;font-size:.92rem}
+td,th{border-bottom:1px solid #e3e8ee;padding:.35rem .5rem;text-align:left;vertical-align:top}
+.bar{background:#e8edf2;border-radius:4px;height:12px;position:relative;margin:.4rem 0}
+.bar>div{background:#3a78c2;height:100%;border-radius:4px}.bar>span{position:absolute;top:-3px;width:2px;
+height:18px;background:#1d2733}.over>div{background:#c27a1d}
+.running{color:#3a78c2;font-weight:600}.done{color:#2e7d4f}.failed{color:#b3261e;font-weight:600}
+.stopped{color:#8a5a00}.waiting{color:#7a8794}pre{background:#f5f7f9;padding:.5rem;font-size:.8rem;
+white-space:pre-wrap;margin:.3rem 0}.badge{display:inline-block;min-width:2.6em;text-align:center;border-radius:3px;font-size:.75rem;padding:0 .3em;color:#fff;margin-right:.3em}.badge.pass{background:#2e7d4f}.badge.fail{background:#b3261e}.badge.na{background:#9aa5b1}ul.checks{list-style:none;padding-left:0}ul.checks li{margin:.25rem 0}.bar.small{height:7px;margin:.15rem 0 .25rem;max-width:220px}.bar.small>span{height:11px;top:-2px}tr.now td{background:#f3f8fe}
+button{font-size:.85rem}figure{display:inline-block;margin:.3rem}figure img,figure video{max-width:340px}
+.slices{display:flex;gap:1.2rem;flex-wrap:wrap;align-items:flex-start}.slice{flex:0 1 auto;margin:0;max-width:100%}
+.slice .st{font-size:.85rem;font-weight:600;margin-bottom:.2rem}
+.slice .sg{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr auto;align-items:center;
+gap:.15rem .35rem;font-size:.78rem;color:#3d4955}.slice .ft,.slice .fb{grid-column:2;text-align:center}
+.slice .fl{grid-column:1;grid-row:2;text-align:right;max-width:6.5em}.slice .fr{grid-column:3;grid-row:2;max-width:6.5em}
+.slice .im{grid-column:2;grid-row:2}.slice img{height:160px;width:auto;max-width:100%;display:block}.slice figcaption{font-size:.75rem;
+color:#5a6775;margin-top:.2rem;max-width:460px}body{max-width:1300px}
+.keys td{padding:.15rem .5rem;font-size:.88rem}.wait{background:#eef5ff;border-left:3px solid #3a78c2;
+padding:.4rem .6rem;margin:.5rem 0}#view3d{border:1px solid #e3e8ee;cursor:grab;background:#fbfcfd}
+.frame img{max-width:100%;border:1px solid #e3e8ee}.frame input{width:70%}
+.note{background:#fff7e6;border-left:3px solid #c27a1d;padding:.3rem .6rem}
+.sbar{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0}.sbox{flex:1 1 170px;border:1px solid #d5dce3;
+padding:.35rem .5rem;font-size:.82rem;min-height:3.2rem}.sbox b{display:block;font-size:.85rem}
+.sbox.done{border-color:#2e7d4f}.sbox.running{border-color:#3a78c2;background:#f3f8fe}.sbox .n{color:#3d4955}
+.choices td{padding:.25rem .5rem;font-size:.88rem}.choices input{width:4.5em}input,button,select{font-size:.85rem}.err{color:#b3261e;font-size:.82rem}
+.form td{padding:.15rem .5rem;font-size:.88rem}.form input,.form select{width:9em}.form .doc{color:#5a6775;
+font-size:.78rem}textarea{width:100%;max-width:640px;font:inherit;font-size:.88rem}
+div.rec{border:1px solid #9cc5a1;background:#f3faf4;border-radius:6px;padding:10px 14px;margin:10px 0}.rec p{margin:4px 0}table.opts{border-collapse:collapse;margin:.4rem 0}table.opts td,table.opts th{padding:.45rem .7rem;
+border-bottom:1px solid #e3e8ee;font-size:.95rem;vertical-align:top;text-align:left}table.opts tr.sug td{background:#f1f8f3}
+table.opts tr.off td{color:#7a8794}table.opts .big{font-size:1.15rem;font-weight:600}table.opts .tag{font-size:.75rem;
+border:1px solid #2e7d4f;color:#2e7d4f;border-radius:3px;padding:0 .3em;margin-left:.3em}
+table.opts .q{font-size:.82rem;color:#3d4955}#more{margin:.6rem 0}#more>summary{cursor:pointer;color:#3d4955}
+table.cmp td,table.cmp th{font-size:.85rem;padding:.2rem .5rem;text-align:right}table.cmp td:first-child,
+table.cmp th:first-child{text-align:left}tr.diff td{color:#5a6775;font-size:.8rem}#plot{border:1px solid #e3e8ee}
+</style></head><body>
+<h1 id="name">FluidCraft run</h1><div class="sub" id="meta"></div>
+<div id="optbox" style="display:none"><h2>Design</h2><div id="opts"></div></div>
+<div id="setupbox"><h2>Setup</h2><div id="setup"><span class="sub">No preview yet: the agent writes the case
+and previews it before anything runs.</span></div>
+<details id="more"><summary>Details, for CFD people: the case's knobs, the output intervals and the stage-by-stage
+controls (the agent sets these; change them only if you want to)</summary><div id="editbox"></div>
+<h3>Stage by stage</h3><div id="choices"></div></details></div>
+<div id="ladderbox" style="display:none"><h2>Stages</h2><div id="sbar"></div>
+<div id="history"></div><div id="cmp"></div>
+<h3>Tell the agent</h3><textarea id="notetext" rows="2" maxlength="2000" placeholder="A note for the agent: it reads
+it before its next reply"></textarea><br><button id="notesend">Send to the agent</button> <span class="sub"
+id="notestate"></span><div id="events"></div></div>
+<h2>Time</h2><div id="overall"></div>
+<h2>Steps</h2><table id="steps"></table>
+<h2>Live picture</h2><div id="frames"><span class="sub">No frames yet: a run shows its newest picture here.</span></div>
+<h2>Checks</h2><div id="checks"><span class="sub">No finished report yet.</span></div>
+<h2>Pictures</h2><div id="pictures"><span class="sub">No pictures yet.</span></div>
+<p class="sub" id="foot"></p>
+<script>
+const T = new URLSearchParams(location.search).get("token") || "";
+const q = s => document.getElementById(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATES = ["waiting", "running", "done", "failed", "stopped"], VERDICTS = ["pass", "fail", "n/a"];
+const cls = (v, known) => known.includes(v) ? (v === "n/a" ? "na" : v) : "other";
+const tok = encodeURIComponent(T);
+const fileUrl = (job, file) => "/files/" + encodeURIComponent(job) + "/" +
+  String(file).split("/").map(encodeURIComponent).join("/") + "?token=" + tok;
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-stop]"); if (b && armed(b, "Stop it?")) stop(b); });
+// a button asks once more on the page itself (no browser dialog): the first click arms it for 8 s
+function armed(b, ask){
+  if (b.getAttribute("data-armed") === "1") { b.removeAttribute("data-armed"); return true; }
+  const was = b.textContent; b.setAttribute("data-armed", "1"); b.textContent = ask + " Click again";
+  setTimeout(() => { if (b.getAttribute("data-armed") === "1") { b.removeAttribute("data-armed");
+    b.textContent = was; } }, 8000);
+  return false;
+}
+function mins(s){ if (s == null) return "-"; if (s < 90) return Math.round(s) + " s";
+  if (s < 5400) return (s/60).toFixed(1) + " min"; return (s/3600).toFixed(1) + " h"; }
+async function stop(b){
+  const id = b.getAttribute("data-stop");
+  const r = await fetch("/api/stop?job=" + encodeURIComponent(id), {method: "POST",
+    headers: {"X-FluidCraft-Token": T}});
+  b.disabled = true;
+  b.textContent = r.ok ? "Stopping" : "Not stopped: " + await r.text();
+}
+
+let setupKey = null, framesKey = null, follow = true, view = null, staged = false, readOnly = false;
+function num2(x){ if (x == null) return "-"; const a = Math.abs(x); if (a !== 0 && (a < 1e-3 || a >= 1e4))
+  return x.toExponential(1); return String(+x.toPrecision(3)); }
+function drawSetup(su){
+  const key = su ? su.n + ":" + su.waiting + ":" + staged : "none";
+  if (!su || key === setupKey) return;
+  setupKey = key;
+  const sz = su.box.size.map(num2).join(" x "), b = su.body || {};
+  const rows = [["Case", su.target], ["Box", sz + " (x, y, z)"],
+    ["Body", (b.program ? b.program.name : "-") + ", centre " + (b.centre || []).map(num2).join(", ") +
+      (b.reference_length ? ", reference length " + num2(b.reference_length) : "")],
+    ["Faces", Object.entries(su.faces || {}).map(([k, v]) => k + " " + v).join("; ")]];
+  if (su.gravity) rows.push(["Gravity", su.gravity.map(num2).join(", ")]);
+  if (su.re != null) rows.push(["Reynolds number", num2(su.re)]);
+  rows.push(["Grids", su.grids.map(g => g.name + ": " + g.cells.join(" x ") + " = " + num2(g.count) + " cells" +
+    (g.cells_per_length ? " (" + num2(g.cells_per_length) + " per length)" : "")).join("; ")]);
+  if (su.memory && su.memory.length) rows.push(["GPU memory", su.memory.map(m => m.grid + " " + num2(m.needs_gb) +
+    " GB" + (m.fits === false ? " (does not fit " + num2(m.have_gb) + " GB)" : "")).join("; ") +
+    (su.memory[0].have_gb ? " of " + num2(su.memory[0].have_gb) + " GB here" : "")]);
+  const est = su.estimate || {}, st = est.stages || [];
+  const stage = k => st.find(x => x.stage === k), first = stage("first_look");
+  if (first) {
+    const rough = String(first.basis || "").includes("calibration step");
+    rows.push(["First look", (first.estimate_s != null ? "about " + mins(first.estimate_s) :
+      "time measured by its first run here") + ": the coarsest grid for a short time, with frames " +
+      "and a film (seeing the flow, not a result)" + (rough ? ". The times here are rough: they come from a " +
+      "calibration step; the first look measures this machine on the case itself and the next ones follow it" : "")]);
+    const next = [["quick certificate", stage("certify_quick")], ["the full certified grid ladder", stage("certify_full")],
+      ["the level-1 gate", stage("gate_l1")]].filter(x => x[1] && x[1].estimate_s != null);
+    if (next.length && !staged) rows.push(["Then, your choice", next.map(x => x[0] + " about " + mins(x[1].estimate_s)).join("; ")]);
+  } else if (est.total) rows.push(["Estimate", "about " + mins(est.total.estimate_s) + " (" +
+    mins(est.total.range_s[0]) + " to " + mins(est.total.range_s[1]) + "), the stages one after another"]);
+  const u = f => "/preview/" + encodeURIComponent(String(su.n).padStart(4, "0")) + "/" + encodeURIComponent(f) +
+    "?token=" + tok;
+  const hist = su.history.length > 1 ? '<details><summary class="sub">Earlier previews (' + (su.history.length - 1) +
+    ")</summary><ul>" + su.history.slice(0, -1).reverse().map(h => '<li><a href="' +
+    esc("/preview/" + String(h.n).padStart(4, "0") + "/slice_xy.png?token=" + tok) + '">preview ' + h.n +
+    "</a>: box " + (h.box || []).map(num2).join(" x ") + (h.estimate ? ", about " + mins(h.estimate) : "") +
+    "</li>").join("") + "</ul></details>" : "";
+  const fig = sl => '<figure class="slice"><div class="st">' + esc(sl.title) + '</div><div class="sg">' +
+    '<span class="ft">' + esc(sl.faces.top) + '</span><span class="fl">' + esc(sl.faces.left) + '</span>' +
+    '<a class="im" href="' + esc(u(sl.file)) + '" target="_blank"><img alt="' + esc(sl.title) + '" src="' +
+    esc(u(sl.file)) + '"></a><span class="fr">' + esc(sl.faces.right) + '</span><span class="fb">' +
+    esc(sl.faces.bottom) + "</span></div><figcaption>" + esc(sl.caption) + "</figcaption></figure>";
+  const cheaper = (est.cheaper || []).length && !staged ? '<p class="note">The whole plan is long on this machine. Other ' +
+    "choices after the first look: " +
+    est.cheaper.map(c => esc(c.what) + ", about " + mins(c.estimate_s)).join("; ") + ". Nothing is blocked: " +
+    "the choice is yours.</p>" : "";
+  q("setup").innerHTML = (su.waiting ? '<p class="wait">Waiting for your OK in the chat. Nothing is computed yet.</p>'
+      : "") + '<div class="slices">' + su.slices.map(fig).join("") + '</div><table class="keys">' +
+    rows.map(r => "<tr><td><b>" + esc(r[0]) + "</b></td><td>" + esc(r[1]) + "</td></tr>").join("") + "</table>" +
+    cheaper + '<p class="sub">The body in its box (drag to turn it):</p>' +
+    '<canvas id="view3d" width="560" height="340"></canvas>' + hist;
+  fetch(u("body_points.json")).then(r => r.json()).then(d => { view = {d: d, yaw: 0.6, pitch: 0.35}; draw3d(); });
+  const c = q("view3d");
+  let drag = null;
+  c.addEventListener("mousedown", e => { drag = [e.clientX, e.clientY]; });
+  window.addEventListener("mouseup", () => { drag = null; });
+  window.addEventListener("mousemove", e => { if (!drag || !view) return;
+    view.yaw += (e.clientX - drag[0]) * 0.01; view.pitch += (e.clientY - drag[1]) * 0.01;
+    drag = [e.clientX, e.clientY]; draw3d(); });
+}
+function draw3d(){
+  const c = q("view3d"); if (!c || !view) return;
+  const g = c.getContext("2d"), lo = view.d.box[0], hi = view.d.box[1];
+  const z3 = v => v.length > 2 ? v : v.concat([0]);
+  const L = z3(lo), H = z3(hi), ctr = L.map((v, k) => (v + H[k]) / 2);
+  const span = Math.sqrt(H.reduce((a, v, k) => a + (v - L[k]) * (v - L[k]), 0)) || 1;
+  const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+  const rot = v => { const x1 = cy * v[0] + sy * v[2], z1 = -sy * v[0] + cy * v[2];
+    return [x1, cp * v[1] - sp * z1, sp * v[1] + cp * z1]; };
+  const f = 0.86 * Math.min(c.width, c.height) / span;
+  const P = p => { const r = rot([p[0] - ctr[0], (p[1] || 0) - ctr[1], (p[2] || 0) - ctr[2]]);
+    return [c.width / 2 + r[0] * f, c.height / 2 - r[1] * f, r[2]]; };
+  g.clearRect(0, 0, c.width, c.height);
+  g.strokeStyle = "#1d2733"; g.lineWidth = 1;
+  const corner = k => [k & 1 ? H[0] : L[0], k & 2 ? H[1] : L[1], k & 4 ? H[2] : L[2]];
+  for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) { const b = a | bit; if (b === a) continue;
+    const p = P(corner(a)), r = P(corner(b)); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(r[0], r[1]); g.stroke(); }
+  // the body: points shaded by their normal against a light from the viewer's upper left
+  const light = [-0.45, 0.55, 0.70], nl = Math.hypot(...light), Lv = light.map(x => x / nl);
+  const pts = view.d.points.map((p, i) => { const q2 = P(p), n = view.d.normals ? rot(view.d.normals[i]) : [0, 0, 1];
+    return [q2[0], q2[1], q2[2], Math.max(0, n[0] * Lv[0] + n[1] * Lv[1] + n[2] * Lv[2])]; });
+  pts.sort((a, b) => a[2] - b[2]);
+  for (const p of pts) { const v = Math.round(70 + 150 * p[3]);
+    g.fillStyle = "rgb(" + v + "," + (v + 6) + "," + (v + 14) + ")"; g.beginPath(); g.arc(p[0], p[1], 2.6, 0, 6.2832); g.fill(); }
+  // inflow: an arrow onto the inflow face
+  for (const ax of view.d.inflow || []) { const k = "xyz".indexOf(ax); if (k < 0) continue;
+    const a0 = ctr.slice(), a1 = ctr.slice(); a1[k] = L[k]; a0[k] = L[k] - 0.18 * span;
+    const p0 = P(a0), p1 = P(a1); g.strokeStyle = "#3a78c2"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(p0[0], p0[1]);
+    g.lineTo(p1[0], p1[1]); g.stroke(); const an = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+    for (const s2 of [0.45, -0.45]) { g.beginPath(); g.moveTo(p1[0], p1[1]);
+      g.lineTo(p1[0] - 10 * Math.cos(an + s2), p1[1] - 10 * Math.sin(an + s2)); g.stroke(); }
+    g.fillStyle = "#3a78c2"; g.font = "12px system-ui"; g.fillText("inflow", p0[0] - 10, p0[1] - 8); }
+  // axes at the lower left
+  const o = [46, c.height - 30], names = ["x", "y", "z"], cols = ["#b3261e", "#2e7d4f", "#3a78c2"];
+  g.lineWidth = 2; g.font = "12px system-ui";
+  for (let k = 0; k < 3; k++) { const e = [0, 0, 0]; e[k] = 1; const r = rot(e);
+    g.strokeStyle = cols[k]; g.fillStyle = cols[k]; g.beginPath(); g.moveTo(o[0], o[1]);
+    g.lineTo(o[0] + 26 * r[0], o[1] - 26 * r[1]); g.stroke(); g.fillText(names[k], o[0] + 32 * r[0] - 3, o[1] - 32 * r[1] + 4); }
+}
+let frameGroup = null;
+function drawFrames(fr){
+  const box = q("frames");
+  if (!fr) return;
+  const key = fr.job + ":" + fr.groups.map(g => g.name + g.frames.length + (g.film || "")).join(",") + ":" + fr.running;
+  if (key === framesKey) return;
+  framesKey = key;
+  if (frameGroup === null || !fr.groups.some(g => g.name === frameGroup) || (follow && fr.running)) frameGroup = fr.newest;
+  const fu = f => fileUrl(fr.job, f);
+  const cap = f => "t = " + num2(f.t) + (f.frac != null ? ", " + Math.round(100 * f.frac) + "%" : "") +
+    (f.label ? ", " + f.label : "") + (f.field ? " (" + f.field + ")" : "");
+  const g = fr.groups.find(x => x.name === frameGroup), last = g.frames[g.frames.length - 1];
+  const tabs = fr.groups.length > 1 ? '<p>' + fr.groups.map(x => '<button data-group="' + esc(x.name) + '"' +
+    (x.name === frameGroup ? ' disabled' : '') + ">" + esc(x.name || "frames") + " (" + x.frames.length +
+    ")</button>").join(" ") + "</p>" : "";
+  let html = tabs;
+  if (!fr.running && g.film) html += '<div class="frame"><video controls src="' + esc(fu(g.film)) +
+    '" style="max-width:100%"></video><p class="sub">The film of ' + esc(g.name || fr.job) + ".</p></div>";
+  html += '<div class="frame"><img id="frameimg" src="' + esc(fu(last.png)) + '"><p id="framecap">' +
+    esc(cap(last)) + (fr.running && g.name === fr.newest ? " (newest)" : "") +
+    '</p><input id="scrub" type="range" min="0" max="' + (g.frames.length - 1) + '" value="' + (g.frames.length - 1) +
+    '"> <button id="play">Play</button> <span class="sub">' + g.frames.length + " frames" +
+    (g.name ? " of " + esc(g.name) : "") + ", " + esc(fr.job) + "</span></div>";
+  box.innerHTML = html;
+  const show = i => { const f = g.frames[i]; q("frameimg").src = fu(f.png); q("framecap").textContent = cap(f); };
+  q("scrub").addEventListener("input", e => { follow = false; show(+e.target.value); });
+  q("play").addEventListener("click", () => { let i = 0; follow = false;
+    const t = setInterval(() => { if (i >= g.frames.length) { clearInterval(t); return; }
+      q("scrub").value = i; show(i++); }, 120); });
+  box.querySelectorAll("button[data-group]").forEach(b => b.addEventListener("click", () => {
+    frameGroup = b.getAttribute("data-group"); follow = false; framesKey = null; drawFrames(fr); }));
+}
+async function act(body){
+  try { const r = await fetch("/api/action", {method: "POST", headers: {"Content-Type": "application/json",
+      "X-FluidCraft-Token": T}, body: JSON.stringify(body)});
+    let d = null; try { d = await r.json(); } catch (e) { d = {error: "the server says " + r.status}; }
+    return [r.ok, d || {}]; }
+  catch (e) { return [false, {error: String(e)}]; }
+}
+const num4 = x => x == null ? "-" : String(+(+x).toPrecision(4));
+const pct = x => x == null ? "-" : (x >= 0 ? "+" : "") + (100 * x).toFixed(2) + "%";
+const STAGES = [["S0", "Setup"], ["S1", "First look"], ["S2", "Refine"], ["S3", "Certified ladder"],
+  ["S4", "Long statistics"]];
+let formKey = null, choiceKey = null, plotKey = null, durations = {}, lastLadder = null;
+function keyNums(n){ if (!n) return "no numbers yet";
+  if (!n.cycles) return "t " + num2(n.t_end) + (n.note ? "; " + n.note : "") + (n.cd_last != null ? "; C_D " +
+    num4(n.cd_last) : "");
+  return "St " + num4(n.st) + ", mean C_D " + num4(n.cd_mean) + ", C_L amp " + num4(n.cl_amp) + " (t " +
+    num2(n.window[0]) + " to " + num2(n.window[1]) + ", " + n.periods_used + " periods)"; }
+function drawForm(f, last){
+  const box = q("editbox");
+  const key = JSON.stringify([f, last, lastLadder && lastLadder.output]);
+  if (key === formKey) return;
+  formKey = key;
+  if (!f) { box.innerHTML = ""; return; }
+  if (f.error) { box.innerHTML = '<p class="err">' + esc(f.error) + "</p>"; return; }
+  const inp = x => { const v = Array.isArray(x.value) ? x.value.join(", ") : (x.value == null ? "" : x.value);
+    if (x.choices && x.kind === "str") return '<select data-knob="' + esc(x.name) + '">' + x.choices.map(c =>
+      "<option" + (c === x.value ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select>";
+    return '<input data-knob="' + esc(x.name) + '" value="' + esc(v) + '" data-was="' + esc(v) + '">'; };
+  const lim = x => x.limits ? x.limits.join(" to ") : (x.choices ? x.choices.join(", ") : "");
+  let html = '<h3>Edit</h3><p class="sub">The knobs of the case (' + esc(f.file) + "). Apply writes that file " +
+    'and previews again at once.</p><table class="form">' + f.fields.map(x => "<tr><td><b>" + esc(x.name) +
+    "</b></td><td>" + inp(x) + '</td><td class="doc">' + esc(x.doc) + (lim(x) ? " (" + esc(lim(x)) + ")" : "") +
+    '<div class="err" data-err="' + esc(x.name) + '"></div></td></tr>').join("") + "</table>" +
+    '<button id="apply">Apply</button> <button id="undo"' + (last ? "" : " disabled") + '>Undo</button> ' +
+    '<span class="err" id="formerr"></span><div id="diff">' + (last ? '<p class="sub">Last edit: ' +
+    last.diff.map(d => esc(d.knob) + " " + esc(JSON.stringify(d.before)) + " &rarr; " +
+    esc(JSON.stringify(d.after))).join("; ") + "</p>" : "") + "</div>";
+  html += "<div>" + outputHtml(lastLadder || {}, "form") + "</div>";
+  box.innerHTML = html;
+  wireOutput(box, "form");
+  q("apply").addEventListener("click", async () => {
+    const knobs = {};
+    box.querySelectorAll("[data-knob]").forEach(e => { const was = e.getAttribute("data-was");
+      if (e.tagName === "SELECT" || e.value !== was) knobs[e.getAttribute("data-knob")] = e.value; });
+    box.querySelectorAll("[data-err]").forEach(e => { e.textContent = ""; });
+    q("formerr").textContent = "Applying...";
+    const [ok, d] = await act({action: "edit", knobs: knobs});
+    if (!ok) { q("formerr").textContent = d.error || "";
+      for (const [k, v] of Object.entries(d.errors || {})) {
+        const e = box.querySelector('[data-err="' + CSS.escape(k) + '"]');
+        if (e) e.textContent = v; else q("formerr").textContent = v; }
+      return; }
+    q("formerr").textContent = ""; formKey = null; tick(); });
+  q("undo").addEventListener("click", async () => { const [ok, d] = await act({action: "undo"});
+    q("formerr").textContent = ok ? "" : Object.values(d.errors || {}).join("; ") || d.error || "";
+    formKey = null; tick(); });
+}
+function outputHtml(l, where){
+  const f = l.output_fields || {}, o = l.output || {};
+  return '<p class="sub">Output intervals for the next stage, in ' + esc(l.unit || "the case's time units") +
+    " (empty: the run's own pacing):</p>" + Object.entries(f).map(([k, x]) => esc(x.what) + ' <input data-out="' +
+    esc(k) + '" data-where="' + where + '" value="' + esc(o[k] == null ? "" : o[k]) + '" style="width:5em"> ').join("") +
+    '<button data-outset="' + where + '">Set</button> <span class="err" data-outerr="' + where + '"></span>';
+}
+function wireOutput(box, where){
+  const b = box.querySelector('[data-outset="' + where + '"]'); if (!b) return;
+  b.addEventListener("click", async () => { const out = {};
+    box.querySelectorAll('[data-out][data-where="' + where + '"]').forEach(e => { out[e.getAttribute("data-out")] =
+      e.value.trim(); });
+    const [ok, d] = await act({action: "output", output: out});
+    box.querySelector('[data-outerr="' + where + '"]').textContent = ok ? "set" :
+      Object.entries(d.errors || {}).map(([k, v]) => k + ": " + v).join("; ") || d.error || "";
+    choiceKey = null; formKey = null; tick(); });
+}
+function adviceHtml(a, unit){
+  if (!a) return "";
+  const u = esc(unit || "");
+  let h = '<div class="note"><b>Output intervals after the first look</b> (data for your choice)<br>';
+  if (!a.period) return h + "C_L shows no period yet: no interval to suggest.</div>";
+  h += "Dominant period of C_L: " + num4(a.period) + " " + u + " (" + esc(a.period_from) + ")";
+  if (a.samples_per_period_used != null) h += "; the first look recorded every " + num4(a.used.dt_out) + " " + u +
+    ": " + num2(a.samples_per_period_used) + " samples per period";
+  if (a.samples_per_period != null) h += "; the interval set now, " + num4(a.used.history_dt) + " " + u + ", gives " +
+    num2(a.samples_per_period) + " per period (to the nearest whole time step)";
+  if (a.frames_per_period != null) h += "; the frame interval gives " + num2(a.frames_per_period) + " frames per period";
+  if (a.suggestion) h += ".<br>Suggestion (yours to change): history interval " + num4(a.suggestion.history_dt[0]) +
+    " to " + num4(a.suggestion.history_dt[1]) + " " + u + ", " + esc(a.suggestion.what) + ".";
+  if (a.history_size && a.history_size.length) h += "<br>For the next stage (" + num2(a.next_duration) + " " + u +
+    "): " + a.history_size.map(r => "every " + num4(r.history_dt) + ": " + r.samples + " samples, " + num2(r.history_kb) +
+    " kB").join("; ") + (a.frames ? "; frames: " + a.frames.count + (a.frames.mb != null ? ", about " +
+    num2(a.frames.mb) + " MB" : "") : "") + ".";
+  return h + " Set the interval below; the next stage uses it.</div>";
+}
+function drawChoices(l){
+  const key = JSON.stringify([l.options, l.running, l.stopped_here && l.stopped_here.n, l.output, l.advice]);
+  if (key === choiceKey) return;
+  choiceKey = key;
+  const box = q("choices");
+  if (l.stopped_here) { box.innerHTML = '<p class="wait">You stopped here (' +
+    new Date(l.stopped_here.time * 1000).toLocaleTimeString() + "). Any choice below still starts the next stage." +
+    "</p>"; } else box.innerHTML = "";
+  box.innerHTML += adviceHtml(l.advice, l.unit) + "<div>" + outputHtml(l, "stage") + "</div>";
+  if (!l.options.length) { box.innerHTML += '<p class="sub">No staged runs for this case: ask the agent.</p>'; return; }
+  const run = l.runs.find(r => r.state === "running");
+  let html = run ? '<p class="wait">Running: ' + esc(run.stage) + " on D/h " + esc(run.d) + " (" + esc(run.job) +
+    "). Stop it in the Steps table below" + (run.id === "S1" ? ", or extend it: the extension starts from its " +
+    "last state when it ends" : "") + ".</p>" : "";
+  html += '<table class="choices">' + l.options.map((o, i) => {
+    const id = o.kind + (o.d || "");
+    const dur = o.editable ? ' for <input data-dur="' + esc(id) + '" value="' + esc(durations[id] != null ?
+      durations[id] : o.duration) + '"> ' + esc(o.unit || "") : "";
+    const cost = o.kind === "stop" ? "" : [o.cells ? Number(o.cells).toLocaleString() + " cells" : "",
+      o.memory_gb != null ? num2(o.memory_gb) + " GB" : "", o.estimate_s != null ? "about " + mins(o.estimate_s) :
+      (o.available === false ? "" : "time measured by the first look")].filter(x => x).join(", ");
+    const off = o.available === false || (run && !((o.kind === "extend" && run.id === "S1") || o.kind === "stop"));
+    return '<tr><td><button data-opt="' + i + '"' + (off ? " disabled" : "") + ">" + esc(o.title) +
+      "</button>" + dur + "</td><td>" + esc(cost) + (o.basis && o.estimate_s != null ? '<br><span class="sub">' +
+      esc(o.basis) + "</span>" : "") + (o.note ? '<br><span class="sub">' + esc(o.note) + "</span>" : "") +
+      '</td><td class="err" data-opterr="' + i + '"></td></tr>'; }).join("") + "</table>";
+  box.innerHTML += html;
+  wireOutput(box, "stage");
+  box.querySelectorAll("input[data-dur]").forEach(e => e.addEventListener("input", () => {
+    durations[e.getAttribute("data-dur")] = e.value; }));
+  box.querySelectorAll("button[data-opt]").forEach(b => b.addEventListener("click", async () => {
+    const i = +b.getAttribute("data-opt"), o = l.options[i], id = o.kind + (o.d || "");
+    const body = {action: o.kind === "stop" ? "stop_here" : o.kind, stage: o.kind};
+    if (o.editable) { body.d = o.d; body.duration = +(durations[id] != null ? durations[id] : o.duration); }
+    if (o.kind !== "stop" && !armed(b, "Start" + (body.duration ? " for " + body.duration + " " + (o.unit || "") :
+        "") + "?")) return;
+    b.disabled = true;
+    const [ok, d] = await act(body);
+    const e = box.querySelector('[data-opterr="' + i + '"]');
+    if (e) e.textContent = ok ? "" : (d.error || "");
+    choiceKey = null; tick(); }));
+}
+const COLORS = ["#1d2733", "#3a78c2", "#c27a1d", "#2e7d4f", "#8a3ab9", "#b3261e"];
+function plotHistory(runs){
+  const ser = [];
+  runs.forEach(r => (r.series || []).forEach(x => ser.push({name: r.id + " " + r.stage.replace("_", " ") +
+    ", D/h " + r.d, t: x.t, cd: x.C_D, cl: x.C_L})));
+  const key = JSON.stringify(ser.map(x => [x.name, x.t.length, x.t[x.t.length - 1]]));
+  if (key === plotKey) return;
+  plotKey = key;
+  const box = q("history");
+  if (!ser.length) { box.innerHTML = ""; return; }
+  box.innerHTML = "<h3>Force history</h3>" + '<canvas id="plot" width="1000" height="400"></canvas>' +
+    '<p class="sub">' + ser.map((x, i) => '<span style="color:' + COLORS[i % COLORS.length] + '">&#9632;</span> ' +
+    esc(x.name)).join(" &nbsp; ") + ". Vertical scales span the 1st to 99th percentile of the values, so the " +
+    "impulsive start may leave the frame.</p>";
+  const c = q("plot"), g = c.getContext("2d");
+  const all = (k) => ser.flatMap(x => x[k].filter(v => v != null && isFinite(v)));
+  const tt = all("t"), t0 = Math.min(...tt), t1 = Math.max(...tt);
+  const panels = [["cd", "C_D", 20, 170], ["cl", "C_L", 205, 170]];
+  const L = 60, W = c.width - L - 15;
+  g.clearRect(0, 0, c.width, c.height); g.font = "12px system-ui";
+  for (const [k, label, top, h] of panels) {
+    let vs = all(k); if (!vs.length) continue;
+    vs = vs.slice().sort((a, b) => a - b);          // the scale of the 1st to 99th percentile: the start may leave it
+    let lo = vs[Math.floor(0.01 * (vs.length - 1))], hi = vs[Math.ceil(0.99 * (vs.length - 1))];
+    if (hi - lo < 1e-9) { lo -= 0.5; hi += 0.5; }
+    const pad = 0.05 * (hi - lo); lo -= pad; hi += pad;
+    const X = t => L + W * (t - t0) / ((t1 - t0) || 1), Y = v => top + h - h * (v - lo) / (hi - lo);
+    g.strokeStyle = "#c9d1d9"; g.lineWidth = 1; g.strokeRect(L, top, W, h);
+    g.fillStyle = "#3d4955";
+    for (let j = 0; j <= 4; j++) { const v = lo + (hi - lo) * j / 4, y = Y(v);
+      g.beginPath(); g.moveTo(L - 4, y); g.lineTo(L, y); g.stroke(); g.fillText(num2(v), 4, y + 4); }
+    g.fillText(label, L + 6, top + 14);
+    g.save(); g.beginPath(); g.rect(L, top, W, h); g.clip();
+    ser.forEach((x, i) => { g.strokeStyle = COLORS[i % COLORS.length]; g.lineWidth = 1.3; g.beginPath();
+      let on = false; for (let m = 0; m < x.t.length; m++) { const v = x[k][m];
+        if (v == null || !isFinite(v)) { on = false; continue; }
+        if (!on) { g.moveTo(X(x.t[m]), Y(v)); on = true; } else g.lineTo(X(x.t[m]), Y(v)); } g.stroke(); });
+    g.restore();
+  }
+  g.fillStyle = "#3d4955";
+  for (let j = 0; j <= 8; j++) { const t = t0 + (t1 - t0) * j / 8, x = L + W * j / 8;
+    g.fillText(num2(t), x - 10, 392); }
+}
+function drawCompare(runs, unit){
+  const done = runs.filter(r => r.numbers && r.tool !== "certify");
+  if (!done.length) { q("cmp").innerHTML = ""; return; }
+  let html = '<h3>Numbers per stage</h3><table class="cmp"><tr><th>Stage</th><th>D/h</th><th>Cells</th>' +
+    "<th>t window</th><th>Periods</th><th>St</th><th>mean C_D</th><th>C_L amplitude</th><th>C_D amplitude</th>" +
+    "<th>Time</th></tr>";
+  for (const r of done) { const n = r.numbers;
+    html += "<tr><td>" + esc(r.id + " " + r.stage.replace("_", " ")) + (r.state === "running" ? " (running)" : "") +
+      "</td><td>" + esc(r.d) + "</td><td>" + (r.cells ? Number(r.cells).toLocaleString() : "-") + "</td><td>" +
+      (n.window ? num2(n.window[0]) + " to " + num2(n.window[1]) : "to " + num2(n.t_end)) + "</td><td>" +
+      esc(n.periods_used || 0) + "</td><td>" + num4(n.st) + "</td><td>" + num4(n.cd_mean) + "</td><td>" +
+      num4(n.cl_amp) + "</td><td>" + num4(n.cd_amp) + "</td><td>" + mins(r.seconds) + "</td></tr>";
+    if (r.compare && r.compare.length) { const by = {}; r.compare.forEach(c => { by[c.key] = c; });
+      const cell = k => by[k] ? num4(by[k].diff) + " (" + pct(by[k].rel) + ")" : "-";
+      html += '<tr class="diff"><td>difference to the stage above</td><td></td><td></td><td></td><td></td><td>' +
+        cell("st") + "</td><td>" + cell("cd_mean") + "</td><td>" + cell("cl_amp") + "</td><td>" + cell("cd_amp") +
+        "</td><td></td></tr>"; }
+    if (n.change && n.change.length) html += '<tr class="diff"><td>change from period to period (last ' +
+      n.change.length + ")</td><td></td><td></td><td></td><td></td><td>" + n.change.map(c => pct(c.period == null ?
+      null : -c.period)).join(" ") + "</td><td>" + n.change.map(c => pct(c.cd_mean)).join(" ") + "</td><td>" +
+      n.change.map(c => pct(c.cl_amp)).join(" ") + "</td><td></td><td></td></tr>";
+  }
+  html += '</table><p class="sub">Each difference is the stage minus the one above it, relative to the stage: the ' +
+    "estimate of the coarser grid's error. St from the period of C_L; times in " + esc(unit || "the case's units") +
+    ". The numbers are for you to judge; nothing here is a verdict.</p>";
+  q("cmp").innerHTML = html;
+}
+let optKey = null;
+function drawOptions(m){
+  const ob = q("optbox");
+  if (!m) { ob.style.display = "none"; return; }
+  ob.style.display = "block";
+  const key = JSON.stringify(m);
+  if (key === optKey) return;
+  optKey = key;
+  if (m.error) { q("opts").innerHTML = '<p class="err">' + esc(m.error) + "</p>"; return; }
+  const a = m.anchor, qs = a.quantities, rows = m.resolutions || [], U = esc(a.unit || "D/h") + " ";
+  const rec = m.recommended, recRow = rec ? rows.find(r => r.d === rec.d) : null;
+  const time = r => r.estimate_s != null ? "about " + mins(r.estimate_s) : "time unknown";
+  let h = '<p>The experiment is the case as written (its set-up is below). Its validation case, ' + esc(a.title) +
+    ', has the same main physics; run with this solver on a ladder of grids and compared with published results, ' +
+    'it gives the resolution to use and the accuracy to expect.</p>';
+  if (m.result) {
+    const n = m.result.numbers || {}, row = rows.find(r => r.d === m.result.d);
+    const val = m.result.values || {St: n.st, C_D: n.cd_mean, C_L: n.cl_amp};
+    h += '<div class="wait"><b>Result</b> (' + U + esc(m.result.d) + "; its stage took " + mins(m.result.seconds) + "): " +
+      Object.entries(qs).map(([k, x]) => esc(x.label) + " <b>" + num4(val[k]) + "</b>").join(", ") + ".<br>" +
+      (row ? "Expected accuracy at this resolution, from the validation case: " + esc(row.accuracy.words) + ". " : "") +
+      "</div>";
+  } else if (m.ran) h += '<p class="wait">Running at ' + U + esc(m.ran.d) + " (started " +
+    new Date(m.ran.time * 1000).toLocaleTimeString() + "). Progress is in Stages below.</p>";
+  if (recRow) h += '<div class="rec"><p class="big">Recommended resolution: ' + U + esc(rec.d) + " (" +
+    Number(recRow.plan[recRow.plan.length - 1].cells).toLocaleString() + " cells), " + time(recRow) + " here</p><p>" +
+    esc(rec.why.charAt(0).toUpperCase() + rec.why.slice(1)) + ". There the validation case is " + esc(recRow.accuracy.words) + '.</p><button data-run="' +
+    esc(rec.d) + '">Run at ' + U + esc(rec.d) + '</button><div class="err" data-runerr="' + esc(rec.d) + '"></div></div>';
+  h += '<details' + (m.current != null && rec && m.current !== rec.d ? " open" : "") +
+    '><summary>Other resolutions</summary><table class="opts"><tr><th>Resolution</th><th>Time here</th>' +
+    "<th>Accuracy on the validation case</th><th></th></tr>";
+  rows.forEach(o => {
+    const acc = o.accuracy.quantities.map(x => esc(x.label) + " " + num4(x.value) + " (published " +
+      num4(x.range[0]) + " to " + num4(x.range[1]) + (x.inside ? ", inside" : ", " + (Math.abs(100 * x.deviation) <
+      0.05 ? "less than 0.1" : Math.abs(100 * x.deviation).toFixed(1)) + "% " + (x.deviation < 0 ? "below" : "above")) +
+      ")").join("<br>");
+    const plan = o.plan.map(p => esc(p.stage) + " on " + U + esc(p.d) + (p.duration != null ? " for " +
+      num4(p.duration) + " " + esc(a.unit === "D/h" ? "D/U" : "") : "") + " (" + Number(p.cells).toLocaleString() +
+      " cells" + (p.steps ? ", " + Number(p.steps).toLocaleString() + " steps" : "") +
+      (p.estimate_s != null ? ", about " + mins(p.estimate_s) : "") + ")").join("; then ");
+    h += '<tr class="' + (o.recommended ? "sug" : "") + '"><td class="big">D/h ' + esc(o.d) +
+      (o.recommended ? '<span class="tag">recommended</span>' : "") + (o.current ? '<br><span class="q">in the case ' +
+      "file</span>" : "") + '</td><td class="big">' + time(o) + "</td><td>" + (o.accuracy.inside_all ?
+      "<b>all inside the published ranges</b>" : "<b>" + esc(o.accuracy.words) + "</b>") + '<br><span class="q">' + acc +
+      '</span><details><summary class="q">plan</summary><span class="q">' + plan + '</span></details></td><td>' +
+      '<button data-run="' + esc(o.d) + '">Run at ' + U + esc(o.d) + '</button><div class="err" data-runerr="' +
+      esc(o.d) + '"></div></td></tr>'; });
+  h += "</table></details>";
+  const val4 = v => typeof v === "number" ? num4(v) : esc(Array.isArray(v) ? v.join(", ") : String(v));
+  const notes = ["Times " + esc(m.basis) + "."];
+  if (Object.keys(m.box_differs || {}).length) notes.push("<b>The box differs from the validation case's</b> (" +
+    Object.entries(m.box_differs).map(([k, v]) => esc(k) + " " + val4(v[0]) + ", validation " + val4(v[1])).join(", ") +
+    "), so its accuracy holds less well; the box stays as you set it.");
+  if (Object.keys(m.physics_differs || {}).length) notes.push((m.physics_within ? "The physics is within a factor " +
+    "of 3 of the validation case's (" : "<b>The physics is more than a factor of 3 from the validation case's</b> (") +
+    Object.entries(m.physics_differs).map(([k, v]) => esc(k) + " " + val4(v[0]) + ", validation " + val4(v[1])).join(", ") +
+    ")" + (m.physics_within ? "." : ": its accuracy is a guide only."));
+  if (Object.keys(m.numerics || {}).length) notes.push("Running writes the validation case's numerical settings " +
+    "into the case file: " + Object.entries(m.numerics).map(([k, v]) => esc(k) + " " + val4(v)).join(", ") + ".");
+  notes.push("Sources of the published ranges: " + Object.values(qs).map(x => esc(x.label) + ": " +
+    esc(x.sources.join("; "))).join(". ") + ".");
+  h += '<p class="sub">' + notes.join(" ") + "</p>";
+  q("opts").innerHTML = h;
+  q("opts").querySelectorAll("button[data-run]").forEach(b => b.addEventListener("click", async () => {
+    const d = Number(b.getAttribute("data-run"));
+    if (!armed(b, "Run the experiment at " + (a.unit || "D/h") + " " + d + "?")) return;
+    b.disabled = true;
+    const [ok, r] = await act({action: "run_design", d: d});
+    const e = q("opts").querySelector('[data-runerr="' + d + '"]');
+    if (e) e.textContent = ok ? "" : (r.error || "");
+    optKey = null; choiceKey = null; tick(); }));
+  if (readOnly) q("opts").querySelectorAll("button").forEach(e => { e.disabled = true; });
+}
+function drawLadder(l){
+  if (!l) return;
+  drawOptions(l.menu);
+  if (l.error) { q("ladderbox").style.display = "block"; q("sbar").innerHTML = '<p class="err">' + esc(l.error) +
+    "</p>"; return; }
+  q("ladderbox").style.display = "block";
+  lastLadder = l;
+  drawForm(l.form, l.last_edit);
+  const by = id => l.runs.filter(r => r.id === id);
+  const box = (id, title, body, cls) => '<div class="sbox ' + (cls || "") + '"><b>' + id + " " + esc(title) +
+    "</b>" + body + "</div>";
+  const runsTxt = rs => rs.map(r => '<div class="n">' + esc(r.stage.replace("_", " ")) + ", D/h " + esc(r.d) +
+    ": " + esc(r.state) + "<br>" + esc(keyNums(r.numbers)) + (r.output && (r.output.dt_out || r.output.history_dt) ?
+    "<br>history every " + num4(r.output.dt_out || r.output.history_dt) + (r.output.frame_dt_out || r.output.frame_dt ?
+    ", frames every " + num4(r.output.frame_dt_out || r.output.frame_dt) : "") : "") + "</div>").join("");
+  const cls = rs => rs.some(r => r.state === "running") ? "running" : (rs.some(r => r.state === "done") ? "done" : "");
+  const opt = k => l.options.filter(o => o.kind === k);
+  let html = '<div class="sbar">' + box("S0", "Setup", '<div class="n">' + (l.last_edit ? "edited on the page" :
+    "as previewed") + "</div>", "done");
+  for (const [id, title] of STAGES.slice(1)) {
+    const rs = id === "S3" ? l.runs.filter(r => r.tool === "certify") : by(id);
+    let body = rs.length ? runsTxt(rs.slice(-3)) : "";
+    if (!rs.length) { const o = opt({S1: "look", S2: "refine", S3: "certify", S4: "long"}[id]);
+      const before = !l.runs.some(r => r.id === "S1" && r.state === "done");
+      body = '<div class="n">' + (o.length && o[0].available !== false ? "a choice" + (o[0].estimate_s != null ?
+        ", about " + mins(o[0].estimate_s) : "") : (o.length ? "not offered for this case" : (before ?
+        "a choice after the first look" : "not offered"))) + "</div>"; }
+    html += box(id, title, body, cls(rs));
+  }
+  q("sbar").innerHTML = html + "</div>";
+  drawChoices(l);
+  if (readOnly) {                         // another server runs these jobs: this page only shows them
+    ["choices", "editbox", "ladderbox"].forEach(k => q(k).querySelectorAll("button, input, select, textarea")
+      .forEach(e => { e.disabled = true; }));
+    if (!q("readonly")) q("ladderbox").insertAdjacentHTML("afterbegin", '<p class="note" id="readonly">Read-only: ' +
+      "another server runs these jobs. Act on its page or in the chat.</p>");
+  }
+  plotHistory(l.runs);
+  drawCompare(l.runs, l.unit);
+  q("events").innerHTML = l.events.length ? '<details><summary class="sub">Session log (' + l.events.length +
+    " newest)</summary><ul>" + l.events.slice().reverse().map(e => "<li>" + new Date(e.time * 1000)
+    .toLocaleTimeString() + " " + esc(e.source) + ": " + esc(e.kind) + (e.stage ? " " + esc(e.stage) : "") +
+    (e.job ? " " + esc(e.job) : "") + (e.text ? ': "' + esc(e.text) + '"' : "") + (e.diff ? " " +
+    e.diff.map(d => esc(d.knob) + " " + esc(JSON.stringify(d.before)) + " &rarr; " + esc(JSON.stringify(d.after)))
+    .join(", ") : "") + "</li>").join("") + "</ul></details>" : "";
+}
+q("notesend").addEventListener("click", async () => {
+  const t = q("notetext").value.trim(); if (!t) return;
+  const [ok, d] = await act({action: "note", text: t});
+  q("notestate").textContent = ok ? "Sent: the agent reads it before its next reply." : (d.error || "not sent");
+  if (ok) q("notetext").value = ""; tick(); });
+function draw(s){
+  staged = !!(s.ladder && s.ladder.staged);
+  readOnly = !!s.read_only;
+  drawSetup(s.setup);
+  drawLadder(s.ladder);
+  drawFrames(s.frames);
+  const h = s.header, t = h.tier || {};
+  q("name").textContent = (h.name || "FluidCraft run") + (h.level != null ? " (level " + h.level + ")" : "");
+  q("meta").innerHTML = "Tier " + esc(t.tier) + ", " + esc(t.device) + (t.device_layer ? ", CUDA layer" :
+    ", reference layer only") + (h.files.length ? "<br>Files changed: " + h.files.map(esc).join(", ") : "");
+  const o = s.overall, ok = o.estimate_s != null && Array.isArray(o.range_s) && o.range_s[1] > 0;
+  const frac = ok ? Math.min(1, (o.elapsed_s || 0) / o.range_s[1]) : 0, mark = ok ? 100 * o.estimate_s / o.range_s[1] : 0;
+  q("overall").innerHTML = !ok ? "Elapsed " + mins(o.elapsed_s) + "; no plan on record." :
+    '<div class="bar' + (o.over ? ' over' : '') + '"><div style="width:' + (100*frac).toFixed(0) + '%"></div>' +
+    '<span style="left:' + mark.toFixed(0) + '%"></span></div>Elapsed ' + mins(o.elapsed_s) + " of about " +
+    mins(o.estimate_s) + " (" + mins(o.range_s[0]) + " to " + mins(o.range_s[1]) + ")" +
+    (o.running ? (o.over ? '. <span class="note">Over the estimate: the run goes on, and only you stop it.</span>'
+      : ", about " + mins(o.left_s) + " left.") : (o.not_started.length ? ". Nothing is running; not started yet: " +
+      o.not_started.map(esc).join(", ") + "." : ". Finished."));
+  let rows = "<tr><th>Step</th><th>State</th><th>Time</th><th>Job</th><th></th></tr>";
+  for (const x of s.steps.concat(s.other_jobs.map(j => ({title: j.tool, state: j.state, elapsed_s: j.elapsed_s,
+      job: j.id, log: j.log})))) {
+    let time = mins(x.elapsed_s);
+    if (x.estimate_s != null && Array.isArray(x.range_s) && x.range_s[1] > 0) {
+      const hi = x.range_s[1], f = Math.min(1, (x.elapsed_s || 0) / hi), over = (x.elapsed_s || 0) > hi;
+      time = '<div class="bar small' + (over ? ' over' : '') + '"><div style="width:' + (100 * f).toFixed(0) +
+        '%"></div><span style="left:' + (100 * x.estimate_s / hi).toFixed(0) + '%"></span></div>' +
+        (x.elapsed_s != null ? mins(x.elapsed_s) + " of about " : "about ") + mins(x.estimate_s) +
+        (x.state === "running" ? (over ? ", over the estimate" : ", about " + mins(Math.max(0, x.estimate_s -
+        (x.elapsed_s || 0))) + " left") : "");
+    }
+    rows += '<tr class="' + (x.state === "running" ? "now" : "") + '"><td>' + esc(x.title) +
+      (x.note ? '<br><span class="sub">' + esc(x.note) + "</span>" : "") +
+      (x.log ? "<pre>" + esc(x.log) + "</pre>" : "") + '</td><td class="' + cls(x.state, STATES) + '">' + esc(x.state) +
+      "</td><td>" + time + "</td><td>" + esc(x.job || "-") + "</td><td>" + (x.state === "running" &&
+      x.job && !x.job.includes(" ") ? '<button data-stop="' + esc(x.job) + '">Stop</button>' : "") +
+      "</td></tr>";
+  }
+  q("steps").innerHTML = rows;
+  const badge = v => '<span class="badge ' + cls(v, VERDICTS) + '">' + esc(v) + "</span>";
+  if (s.checks.length) q("checks").innerHTML = '<p class="sub">' + esc(s.does_not_show) + ".</p>" +
+    s.checks.map(c => "<h3>" + esc(c.job) + "</h3><p><b>" + esc(c.verdict_line) + "</b><br>" +
+    '<span class="sub">Shows ' + esc(c.shows) + "." + (c.does_not_show ? " " + esc(c.does_not_show) + "." : "") +
+    "</span></p>" + (c.device_lockstep ? '<p class="note">' + esc(c.device_lockstep.why) + "; " +
+    esc(c.device_lockstep.where) + ".</p>" : "") + '<ul class="checks">' + c.rows.map(r => "<li>" +
+    badge(r.verdict) + " " + esc(r.sentence) + "</li>").join("") + '</ul><a href="/api/raw?job=' +
+    encodeURIComponent(c.job) + "&token=" + tok + '">Raw JSON</a>').join("");
+  if (s.pictures.length) q("pictures").innerHTML = s.pictures.map(p => {
+    const u = esc(fileUrl(p.job, p.file));
+    return "<figure>" + (p.kind === "video" ? '<video controls src="' + u + '"></video>' :
+      '<img src="' + u + '">') + "<figcaption>" + esc(p.job + "/" + p.file) + "</figcaption></figure>"; }).join("");
+  q("foot").textContent = "Updated " + new Date(s.time * 1000).toLocaleTimeString() + "; refreshes every 3 s.";
+}
+async function tick(){
+  try { const r = await fetch("/api/state?token=" + tok); if (r.ok) draw(await r.json());
+        else q("foot").textContent = "The server says: " + r.status; }
+  catch (e) { q("foot").textContent = "The run server does not answer (" + e + ")."; }
+}
+tick(); setInterval(tick, REFRESH);
+</script></body></html>

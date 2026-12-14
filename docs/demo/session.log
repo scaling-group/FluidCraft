@@ -1,0 +1,1023 @@
+FluidCraft harness demonstration: raw session log.
+Every command as run, its output, exit code and wall time. Commands ran from the repository root as
+`python -m fluidcraft.bench.cli ...` (the entry point of the `fluidcraft` command) with PYTHONPATH=src.
+Placeholders: <host> replaces the machine name in the certificates' environment field; <recorder>/ is
+the folder of the recorder's helper scripts outside the repository. Trimmed outputs say so where they
+are trimmed. Times in the headers are UTC.
+
+### 0a set-up: list  (started 2026-12-03T20:33:01Z)
+$ PYTHONPATH=src python -m fluidcraft.bench.cli list
+b10.B10  (B10)
+b10.B10W  (B10W)
+b10.B10W2  (B10W2)
+b11.B11B  (B11B)
+b11a.B11A  (B11A)
+b13.B13  (B13)
+b13.B13X  (B13X)
+b13.B13H  (B13H)
+b13.B13W  (B13W)
+b13.B13W2  (B13W2)
+b13n.B13N  (B13N)
+b13p.B13P  (B13P)
+b13p.B13PW  (B13PW)
+b13p.B13PA  (B13PA)
+b13t.B13T  (B13T)
+b13t.B13TX  (B13TX)
+b14.B14  (B14)
+b14.B14X  (B14X)
+b14.B14H  (B14H)
+b14.B14W  (B14W)
+[trimmed by the recorder: 249 more lines of the case list (269 cases in all)]
+[exit code 0, wall time 3.6 s]
+
+### 0b set-up: certify taylor-green-2d --quick  (started 2026-12-03T20:33:05Z)
+$ PYTHONPATH=src python -m fluidcraft.bench.cli certify taylor-green-2d --quick
+{
+ "certificate": "fluidcraft-certificate/1",
+ "case": "cases.B1",
+ "catalogue_id": "taylor-green-2d",
+ "catalogue_status": "code-verification",
+ "mode": "quick",
+ "source": "run",
+ "checks": [
+  {
+   "name": "ran",
+   "value": true,
+   "threshold": "the case returned a report",
+   "verdict": "pass"
+  },
+  {
+   "name": "finite",
+   "value": {
+    "source": "the case's checks and the quick rule",
+    "flags": {
+     "results_finite": true
+    }
+   },
+   "threshold": "every final state and listed result finite",
+   "verdict": "pass"
+  },
+  {
+   "name": "quick_reference:2d_spatial_order_l2_u",
+   "value": 1.9986205371643437,
+   "threshold": [
+    1.9,
+    2.1
+   ],
+   "verdict": "pass",
+   "note": "exact solution: order 2"
+  },
+  {
+   "name": "quick_reference:2d_temporal_order_l2_u",
+   "value": 2.0184130707106642,
+   "threshold": [
+    1.8,
+    2.2
+   ],
+   "verdict": "pass",
+   "note": "Heun: order 2"
+  },
+  {
+   "name": "quick_reference:3d_spatial_order_l2_u",
+   "value": 1.9945083303563487,
+   "threshold": [
+    1.9,
+    2.1
+   ],
+   "verdict": "pass",
+   "note": "exact solution: order 2"
+  }
+ ],
+ "verdict": "pass",
+ "convection_default": "quick",
+ "environment": {
+  "jax": "0.12.0.1",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64": true,
+  "python": "3.13.12",
+  "host": "<host>"
+ },
+ "seconds": 3.589949899993371,
+ "report_sha256": "8cb05d1721e4f79d0f21b5a98727c7ed81e55c3d9ebed4ffd8cbbd9ae6a0252b",
+ "says": "the run is healthy by these checks; validation is the catalogue entry with its sources"
+}
+[exit code 0, wall time 6.9 s]
+
+### 1 advise  (started 2026-12-03T20:33:15Z)
+$ PYTHONPATH=src python -m fluidcraft.bench.cli advise '2D cylinder oscillating in fluid at rest, Re 35, KC 1, 2% on the force'
+Problem as read: geometry=cylinder, dim=2, Re=35.0, body=prescribed, target_error=0.02, heat=none
+
+1. oscillating-cylinder: Cylinder oscillating in line in fluid at rest (Re 100, KC 5)  [validated; judged against its sources]
+   why: same geometry (cylinder); 2D; same body motion (prescribed); Re 35 inside the recorded Re 35 to 100
+   run: fluidcraft score b3.B3
+   grid: no recorded grid ladder with errors; see the entry's validated grids
+   recorded (recorded): D/h 128 (2048^2 stored cells); JAX reference layer; cells 4.1943e+06, ms_per_step 36.21
+   misses: Without the wall shift the inertia coefficient does not converge.
+
+2. schaefer-turek-2d: Channel flow around a cylinder, Schaefer & Turek 2D-1 (Re 20) and 2D-2 (Re 100)  [validated; judged against its sources]
+   why: same geometry (cylinder); 2D; Re 35 inside the recorded Re 20 to 100
+   differs: body fixed, not prescribed
+   run: fluidcraft score b2.B2
+   grid: no recorded grid ladder with errors; see the entry's validated grids
+   recorded cost: none on record
+   misses: c_Lmax stays outside its interval even with the wall shift (0.971 against 0.99 to 1.01). c_Dmax is 0.96% below the interval with standard BDIM; inside with the wall shift. One grid on record (D/h 60.5).
+
+3. turek-hron-cfd: Cylinder with a rigid flag in a channel, Turek & Hron CFD1 to CFD3 (Re 20 to 200)  [report-only; reported, not judged (report-only)]
+   why: same geometry (cylinder); 2D; Re 35 inside the recorded Re 20 to 200
+   differs: body fixed, not prescribed
+   run: fluidcraft score b10.B10
+   grid: D/h 121 (coarsest recorded grid within 2%; recorded error -1.07% in CFD3 lift amplitude (relative error))
+   recorded (recorded): D/h 15.1 to t = 10 s; 2D CUDA whole step, tolerance 1e-4; wall_s 5.1
+   recorded (recorded): D/h 30.2 to t = 10 s; 2D CUDA whole step, tolerance 1e-4; wall_s 18
+   recorded (recorded): D/h 60.5 to t = 10 s; 2D CUDA whole step, tolerance 1e-4; wall_s 65.7
+   misses: Single source for CFD1 to CFD3: no independent CFD3 result found. No shedding at D/h 15.1.
+
+CUDA layer: built for sm_90, tested on H200 (every recorded cost is one H200). Other GPUs and CPUs: only the JAX reference layer runs; no timing on record there (no measurement).
+[exit code 0, wall time 1.9 s]
+
+### 2 info  (started 2026-12-03T20:33:21Z)
+$ PYTHONPATH=src python -m fluidcraft.bench.cli info oscillating-cylinder
+[trimmed by the recorder: 142 lines of output, identical to the rerun below except this line of the docstring:]
+B3: a circular cylinder oscillating in line in a fluid at rest (D��tsch, Durst, Becker & Lienhart 1998).
+[exit code 0, wall time 3.2 s]
+[recorder note: the output above was captured with the Windows code page; the u-umlaut of Duetsch came out as two replacement characters and the recorder script then failed to echo it. The command itself exited 0. Rerun below with PYTHONIOENCODING=utf-8.]
+
+### 2 info (rerun with UTF-8 output)  (started 2026-12-03T20:33:46Z)
+$ PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m fluidcraft.bench.cli info oscillating-cylinder
+{
+ "id": "oscillating-cylinder",
+ "title": "Cylinder oscillating in line in fluid at rest (Re 100, KC 5)",
+ "status": "validated",
+ "bench_case": "b3.B3",
+ "entry": "fluidcraft score b3.B3",
+ "quick": true,
+ "physics": {
+  "dim": 2,
+  "geometry": "cylinder",
+  "family": "bluff-body",
+  "body": "prescribed",
+  "heat": "none",
+  "steady": false,
+  "tags": [
+   "prescribed motion",
+   "added mass",
+   "in-line force"
+  ]
+ },
+ "regime": {
+  "Re": [
+   35,
+   100
+  ]
+ },
+ "solver_path": "JAX reference layer, BDIM with prescribed motion",
+ "knobs": [
+  {
+   "name": "Re, KC, D/h",
+   "how": "spec of fluidcraft.bench.b3",
+   "recorded": "Re 100 KC 5, D/h up to 128; Re 35 KC 1"
+  }
+ ],
+ "validated": [
+  {
+   "quantity": "drag and inertia coefficients c_d, c_i",
+   "reference": {
+    "range": "c_d 2.09 to 2.10, c_i 1.45 to 1.47",
+    "sources": [
+     "Duetsch, Durst, Becker & Lienhart 1998",
+     "Uzunoglu, Tan & Price 2001",
+     "Yuan, Zhong & Zhang 2015",
+     "Yuan & Zhong 2016"
+    ]
+   },
+   "ours": "-0.20% (c_d) and +0.69% (c_i) against Duetsch after the measured domain correction; second order over four grids",
+   "error": 0.0069,
+   "grid": "four grids up to D/h 128",
+   "scheme": "central",
+   "wall": "wall shift",
+   "judged": true
+  }
+ ],
+ "grids": null,
+ "misses": [
+  "Without the wall shift the inertia coefficient does not converge."
+ ],
+ "cost": {
+  "runs": [
+   {
+    "label": "D/h 128 (2048^2 stored cells)",
+    "path": "JAX reference layer",
+    "hardware": "H200",
+    "cells": 4194304,
+    "ms_per_step": 36.21,
+    "kind": "recorded"
+   }
+  ]
+ },
+ "speed": null,
+ "certify": {
+  "quick_reference": [],
+  "metrics": []
+ }
+}
+
+== fluidcraft.bench.b3.run ==
+B3: a circular cylinder oscillating in line in a fluid at rest (Dütsch, Durst, Becker & Lienhart 1998).
+
+Definition (J. Fluid Mech. 360, 249-271). The cylinder of diameter D moves as
+
+    x(t) = -A sin(2 pi t / T),      Re = U_max D / nu,      KC = U_max T / D = 2 pi A / D,
+
+in a fluid at rest. Here D = 1 and U_max = 1, so T = KC, A = KC / (2 pi), nu = 1 / Re, the fluid
+density is 1 and forces are in units of rho U_max^2 D per unit length. The run starts a quarter
+period early, at t = -T / 4, with the cylinder at rest at its largest displacement +A and the fluid
+at rest, without any perturbation (paper p. 254). The phase is 360 deg * t / T.
+
+The in-line force follows Morison's form (paper eq. 1.3),
+
+    F = -(1/2) rho D c_d x' |x'| - (1/4) pi rho D^2 c_i x'',
+
+and the coefficients are its Fourier projections over one period,
+
+    c_d = 3 pi / (2 rho D U^2 T) * int F cos(w t) dt,
+    c_i = -4 / (pi^2 rho D^2 U) * int F sin(w t) dt.
+
+F is the force of the fluid on the cylinder in the inertial frame. It comes from the momentum the
+immersion exchanges with the field (:mod:`fluidcraft.ref.prescribed`): F = -Q / dt + M dV / dt, with
+M = pi D^2 / 4 the exact area of the cylinder (the field inside the body moves with it and its
+inertia is not a fluid force; left out, c_i is larger by 1, times sin(w dt / 2) / (w dt / 2)
+because dV / dt is the velocity difference of the step). ``c_i_discrete`` uses the discrete
+inertia ``<e, (1 - mu0) e>`` instead and ``c_i_raw`` leaves the term out.
+
+Domain. A square of side L (default 15.5 D) around the centre of the oscillation, on a uniform
+grid; the paper computes in the frame of the cylinder on an O-grid of outer diameter 120 D. The
+sides are no-slip walls at rest (``bc=wall``), free-slip walls (``slip``) or periodic
+(``periodic``). The interior has ``L D/h`` cells per side and the stored size is a multiple of
+``D/h`` cells so that the multigrid halves cleanly (15.5 D at D/h = 32: 496 cells and 8 dead ghost
+layers per side, 512 stored).
+
+Time step. ``STEPS[case]`` steps per period at D/h = 32, doubled with every halving of h (dt
+proportional to h), so that sigma = nu dt / h^2 is 0.125 at D/h = 128; a multiple of 12, so that
+the quarter-period start and the phases at multiples of 30 deg fall on step boundaries.
+
+Velocity profiles (paper figure 8): u_1 and u_2 along x_2 at x_1 / D = -0.6, 0, 0.6, 1.2 in the
+laboratory frame, at the phases 180, 210 and 330 deg of the last period (every 30 deg is stored).
+At 210 and 330 deg the sections x_1 = 0 and 0.6 D cut the cylinder; the field there is the body's
+velocity and the points are flagged.
+
+Sources compared (values as extracted in the notes; none is taken as the truth):
+
+* (Re, KC) = (100, 5): the paper's own computation, table 1, five sets of grid and time step
+  (c_d 2.09 to 2.17, c_i 1.41 to 1.45; the finest, set C, 2.09 and 1.45); three later
+  computations, all from table 2 of Yuan & Zhong (2016, arXiv:1611.01447): their compressible
+  immersed-boundary scheme (2.10, 1.47) and, as quoted there, Yuan et al. (2015; 2.10, 1.45) and
+  the boundary-element computation of Uzunoglu et al. (2001; 2.10, 1.45). The LDA measurements
+  and the computed profiles and force histories exist only as curves in figures 8 to 10; no
+  digitized data are in the repository, so they are not compared here.
+* (35, 1): the paper's computation, table 2 (5.39, 1.36), and Wang's (1968) theory as the paper
+  quotes it (c_d = 4.848 / KC, c_m = 2.382, so c_i = c_m - 1 = 1.382).
+* (3.5, 0.1), not a case of the paper: the same beta = Re / KC = 35 at a tenth of the amplitude,
+  where the theory for small KC applies; its only source is that theory (48.48, 1.382). It shows
+  whether the difference between fluidcraft and the theory at KC = 1 belongs to KC or to fluidcraft.
+
+Run one configuration per spec, each written as soon as it ends:
+
+    python -m fluidcraft.bench.b3 --out-dir DIR case=re100kc5,d=32[,L=..,bc=..,spp=..,periods=..,
+                                             shift=1,scheme=..,eps=..,tol=..,snapshot=1]
+
+``fluidcraft-bench score B3``: (100, 5) on D/h = 16 and 32 (quick: one short coarse run). Reported, not judged.
+[exit code 0, wall time 3.5 s]
+
+### 3 score the anchor's quick mode before any change (skill 3.1)  (started 2026-12-03T20:34:26Z)
+$ PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m fluidcraft.bench.cli score b3.B3 --quick --out demo_out/score_before.json
+[trimmed by the recorder: the command printed the full report (30307 bytes of JSON; the same report went to the --out file). Below is an excerpt re-rendered from that file: top-level fields, and per result the setup, the force coefficients of the last full period, the deviations from the module's references, timing and divergence. Cut: per-period rows, the last-period force series, velocity profile digests, figure readings and the reference table.]
+{
+ "case": "B3",
+ "impl": "ref",
+ "quick": true,
+ "checks": {
+  "ran": true,
+  "finite": true
+ },
+ "passed": true,
+ "full_size_checks": {
+  "finite": true
+ },
+ "full_size_passed": true,
+ "quick_rule": "ran, final states finite, and the case's own checks of finiteness, stability, determinism, round-off exactness and conservation (fluidcraft.bench.quick)",
+ "quick_states": [],
+ "convection_default": "quick",
+ "environment": {
+  "jax": "0.12.0.1",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64": true,
+  "python": "3.13.12",
+  "host": "<host>"
+ },
+ "results": [
+  {
+   "name": "b3_re100kc5_d16_L7.75_p1_quick",
+   "setup": {
+    "case": "re100kc5",
+    "re": 100.0,
+    "kc": 5.0,
+    "nu": 0.01,
+    "period": 5.0,
+    "amplitude": 0.7957747154594768,
+    "d_over_h": 16,
+    "h": 0.0625,
+    "domain": 7.75,
+    "lengths": [
+     7.75,
+     7.75
+    ],
+    "bc": "wall",
+    "cells": [
+     124,
+     124
+    ],
+    "shape": [
+     128,
+     128
+    ],
+    "ghost": [
+     2,
+     2
+    ],
+    "centre": [
+     3.875,
+     3.875
+    ],
+    "steps_per_period": 828,
+    "dt": 0.006038647342995169,
+    "periods": 1,
+    "sigma": 0.015458937198067632,
+    "cfl": 0.0966183574879227,
+    "scheme": "bdim",
+    "eps_cells": 1.0,
+    "wall_shift": false,
+    "convection": "quick",
+    "wall_shift_cells": null,
+    "tol": 1e-10,
+    "own_margin": 0.25,
+    "start": "t = -T/4, cylinder at +A at rest, fluid at rest",
+    "blocks": 15,
+    "steps_per_block": 69
+   },
+   "done": true,
+   "finite": true,
+   "seconds": 27.155900799989467,
+   "compile_seconds": 21.19373070000438,
+   "ms_per_step": 26.237585313999485,
+   "ns_per_cell_step": 1601.415119262664,
+   "cg_iterations_per_solve_mean": 4.989855072463768,
+   "cg_iterations_per_solve_max": 6,
+   "max_div": 4.8711035205428743e-14,
+   "deviation": {
+    "dutsch_set_C": {
+     "c_d": {
+      "reference": 2.09,
+      "difference": 0.22020351645342595,
+      "relative": 0.1053605341882421
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "uzunoglu_2001": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "yuan_2015": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "yuan_zhong_2016": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.47,
+      "difference": -0.007959570670666105,
+      "relative": -0.0054146739256232005
+     }
+    },
+    "dutsch_set_A": {
+     "c_d": {
+      "reference": 2.15,
+      "difference": 0.1602035164534259,
+      "relative": 0.07451326346670972
+     },
+     "c_i": {
+      "reference": 1.42,
+      "difference": 0.04204042932933394,
+      "relative": 0.029605936147418268
+     }
+    },
+    "dutsch_set_B1": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "dutsch_set_B2": {
+     "c_d": {
+      "reference": 2.15,
+      "difference": 0.1602035164534259,
+      "relative": 0.07451326346670972
+     },
+     "c_i": {
+      "reference": 1.42,
+      "difference": 0.04204042932933394,
+      "relative": 0.029605936147418268
+     }
+    },
+    "dutsch_set_B3": {
+     "c_d": {
+      "reference": 2.17,
+      "difference": 0.14020351645342588,
+      "relative": 0.0646099154163253
+     },
+     "c_i": {
+      "reference": 1.41,
+      "difference": 0.05204042932933395,
+      "relative": 0.03690810590732904
+     }
+    }
+   },
+   "analysis": {
+    "steps": 1035,
+    "full_periods": 1,
+    "t_end": 5.0,
+    "c_d": 2.310203516453426,
+    "c_i": 1.4620404293293339,
+    "c_i_raw": 2.4620380300130056,
+    "c_d_discrete": 2.3102033720725825,
+    "c_i_discrete": 1.460034343649591
+   }
+  }
+ ],
+ "reference": "(the module's REFERENCE table for this case; trimmed)"
+}
+[exit code 0, wall time 52.9 s]
+
+### 4a level-1 change (three edits to src/fluidcraft/bench/b3.py made by the agent with its file-edit tool)
+$ git diff -- src/fluidcraft/bench/b3.py
+diff --git a/src/fluidcraft/bench/b3.py b/src/fluidcraft/bench/b3.py
+index 1890d6f..588580e 100644
+--- a/src/fluidcraft/bench/b3.py
++++ b/src/fluidcraft/bench/b3.py
+@@ -67,6 +67,7 @@ from __future__ import annotations
+ import argparse
+ import json
+ import math
++import os
+ import platform
+ import sys
+ import time
+@@ -575,17 +576,23 @@ def environment() -> dict:
+ 
+ 
+ def run(quick: bool = False) -> dict:
+-    """``fluidcraft-bench score B3``: (100, 5) on D/h = 16 and 32 (quick: one short coarse run). Reported, not judged."""
++    """``fluidcraft-bench score B3``: (100, 5) on D/h = 16 and 32 (quick: one short coarse run). Reported, not judged.
++
++    ``FLUIDCRAFT_B3_CASE`` picks another key of ``PARAMETERS`` (default ``re100kc5``, the recorded case).
++    """
++    case = os.environ.get("FLUIDCRAFT_B3_CASE", "re100kc5")
++    if case not in PARAMETERS:
++        raise ValueError(f"FLUIDCRAFT_B3_CASE={case!r}; have {sorted(PARAMETERS)}")
+     if quick:
+-        sims = [simulate("re100kc5", 16, domain=7.75, periods=1)]
++        sims = [simulate(case, 16, domain=7.75, periods=1)]
+     else:
+-        sims = [simulate("re100kc5", d) for d in (16, 32)]
++        sims = [simulate(case, d) for d in (16, 32)]
+     reports = [report(s) for s in sims]
+     for r in reports:
+         r.pop("profiles", None)
+     checks = {"finite": all(r["finite"] for r in reports)}
+     return {"case": "B3", "impl": "ref", "quick": quick, "results": reports,
+-            "reference": REFERENCE["re100kc5"], "checks": checks, "passed": all(checks.values())}
++            "reference": REFERENCE[case], "checks": checks, "passed": all(checks.values())}
+ 
+ 
+ CASES = {"B3": run}
+[the diff command is not timed; the three edits took the agent under a minute]
+
+### 4b existing tests of the module  (started 2026-12-03T20:35:50Z)
+$ PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m pytest tests/test_b3.py -q -p no:cacheprovider
+........                                                                 [100%]
+8 passed in 634.50s (0:10:34)
+[exit code 0, wall time 637.1 s]
+
+### 5a certify the changed case at (Re 35, KC 1)  (started 2026-12-03T20:46:35Z)
+$ FLUIDCRAFT_B3_CASE=re35kc1 PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m fluidcraft.bench.cli certify oscillating-cylinder --quick --out demo_out/cert_re35kc1.json
+{
+ "certificate": "fluidcraft-certificate/1",
+ "case": "b3.B3",
+ "catalogue_id": "oscillating-cylinder",
+ "catalogue_status": "validated",
+ "mode": "quick",
+ "source": "run",
+ "checks": [
+  {
+   "name": "ran",
+   "value": true,
+   "threshold": "the case returned a report",
+   "verdict": "pass"
+  },
+  {
+   "name": "finite",
+   "value": {
+    "source": "the case's checks and the quick rule",
+    "flags": {
+     "finite": true
+    }
+   },
+   "threshold": "every final state and listed result finite",
+   "verdict": "pass"
+  },
+  {
+   "name": "quick_reference",
+   "value": null,
+   "threshold": null,
+   "verdict": "n/a",
+   "note": "no quick-grid reference on record for this case"
+  }
+ ],
+ "verdict": "pass",
+ "convection_default": "quick",
+ "environment": {
+  "jax": "0.12.0.1",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64": true,
+  "python": "3.13.12",
+  "host": "<host>"
+ },
+ "seconds": 38.2269929000031,
+ "report_sha256": "bdc4286182cbb1aa68c2571ff62cf9ca811af88c1b78597ffb75a129da1be9ae",
+ "says": "the run is healthy by these checks; validation is the catalogue entry with its sources"
+}
+[exit code 0, wall time 41.5 s]
+
+### 5b certify the default (Re 100, KC 5)  (started 2026-12-03T20:47:16Z)
+$ PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m fluidcraft.bench.cli certify oscillating-cylinder --quick --out demo_out/cert_re100kc5.json
+{
+ "certificate": "fluidcraft-certificate/1",
+ "case": "b3.B3",
+ "catalogue_id": "oscillating-cylinder",
+ "catalogue_status": "validated",
+ "mode": "quick",
+ "source": "run",
+ "checks": [
+  {
+   "name": "ran",
+   "value": true,
+   "threshold": "the case returned a report",
+   "verdict": "pass"
+  },
+  {
+   "name": "finite",
+   "value": {
+    "source": "the case's checks and the quick rule",
+    "flags": {
+     "finite": true
+    }
+   },
+   "threshold": "every final state and listed result finite",
+   "verdict": "pass"
+  },
+  {
+   "name": "quick_reference",
+   "value": null,
+   "threshold": null,
+   "verdict": "n/a",
+   "note": "no quick-grid reference on record for this case"
+  }
+ ],
+ "verdict": "pass",
+ "convection_default": "quick",
+ "environment": {
+  "jax": "0.12.0.1",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64": true,
+  "python": "3.13.12",
+  "host": "<host>"
+ },
+ "seconds": 50.985055700002704,
+ "report_sha256": "c089beed1b58389ca761f5a768ea5557ae67abf6b410315e9eb3a30a3539b9b4",
+ "says": "the run is healthy by these checks; validation is the catalogue entry with its sources"
+}
+[exit code 0, wall time 54.3 s]
+
+### 5c default path unchanged: score the quick mode again  (started 2026-12-03T20:48:11Z)
+$ PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m fluidcraft.bench.cli score b3.B3 --quick --out demo_out/score_after.json
+[trimmed by the recorder: the command printed the full report (30305 bytes of JSON; the same report went to the --out file). Below is an excerpt re-rendered from that file: top-level fields, and per result the setup, the force coefficients of the last full period, the deviations from the module's references, timing and divergence. Cut: per-period rows, the last-period force series, velocity profile digests, figure readings and the reference table.]
+{
+ "case": "B3",
+ "impl": "ref",
+ "quick": true,
+ "checks": {
+  "ran": true,
+  "finite": true
+ },
+ "passed": true,
+ "full_size_checks": {
+  "finite": true
+ },
+ "full_size_passed": true,
+ "quick_rule": "ran, final states finite, and the case's own checks of finiteness, stability, determinism, round-off exactness and conservation (fluidcraft.bench.quick)",
+ "quick_states": [],
+ "convection_default": "quick",
+ "environment": {
+  "jax": "0.12.0.1",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64": true,
+  "python": "3.13.12",
+  "host": "<host>"
+ },
+ "results": [
+  {
+   "name": "b3_re100kc5_d16_L7.75_p1_quick",
+   "setup": {
+    "case": "re100kc5",
+    "re": 100.0,
+    "kc": 5.0,
+    "nu": 0.01,
+    "period": 5.0,
+    "amplitude": 0.7957747154594768,
+    "d_over_h": 16,
+    "h": 0.0625,
+    "domain": 7.75,
+    "lengths": [
+     7.75,
+     7.75
+    ],
+    "bc": "wall",
+    "cells": [
+     124,
+     124
+    ],
+    "shape": [
+     128,
+     128
+    ],
+    "ghost": [
+     2,
+     2
+    ],
+    "centre": [
+     3.875,
+     3.875
+    ],
+    "steps_per_period": 828,
+    "dt": 0.006038647342995169,
+    "periods": 1,
+    "sigma": 0.015458937198067632,
+    "cfl": 0.0966183574879227,
+    "scheme": "bdim",
+    "eps_cells": 1.0,
+    "wall_shift": false,
+    "convection": "quick",
+    "wall_shift_cells": null,
+    "tol": 1e-10,
+    "own_margin": 0.25,
+    "start": "t = -T/4, cylinder at +A at rest, fluid at rest",
+    "blocks": 15,
+    "steps_per_block": 69
+   },
+   "done": true,
+   "finite": true,
+   "seconds": 28.03502270000172,
+   "compile_seconds": 21.4740371999942,
+   "ms_per_step": 27.08697845410794,
+   "ns_per_cell_step": 1653.2579622868616,
+   "cg_iterations_per_solve_mean": 4.989855072463768,
+   "cg_iterations_per_solve_max": 6,
+   "max_div": 4.8711035205428743e-14,
+   "deviation": {
+    "dutsch_set_C": {
+     "c_d": {
+      "reference": 2.09,
+      "difference": 0.22020351645342595,
+      "relative": 0.1053605341882421
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "uzunoglu_2001": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "yuan_2015": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "yuan_zhong_2016": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.47,
+      "difference": -0.007959570670666105,
+      "relative": -0.0054146739256232005
+     }
+    },
+    "dutsch_set_A": {
+     "c_d": {
+      "reference": 2.15,
+      "difference": 0.1602035164534259,
+      "relative": 0.07451326346670972
+     },
+     "c_i": {
+      "reference": 1.42,
+      "difference": 0.04204042932933394,
+      "relative": 0.029605936147418268
+     }
+    },
+    "dutsch_set_B1": {
+     "c_d": {
+      "reference": 2.1,
+      "difference": 0.21020351645342572,
+      "relative": 0.10009691259686938
+     },
+     "c_i": {
+      "reference": 1.45,
+      "difference": 0.012040429329333913,
+      "relative": 0.008303744365057871
+     }
+    },
+    "dutsch_set_B2": {
+     "c_d": {
+      "reference": 2.15,
+      "difference": 0.1602035164534259,
+      "relative": 0.07451326346670972
+     },
+     "c_i": {
+      "reference": 1.42,
+      "difference": 0.04204042932933394,
+      "relative": 0.029605936147418268
+     }
+    },
+    "dutsch_set_B3": {
+     "c_d": {
+      "reference": 2.17,
+      "difference": 0.14020351645342588,
+      "relative": 0.0646099154163253
+     },
+     "c_i": {
+      "reference": 1.41,
+      "difference": 0.05204042932933395,
+      "relative": 0.03690810590732904
+     }
+    }
+   },
+   "analysis": {
+    "steps": 1035,
+    "full_periods": 1,
+    "t_end": 5.0,
+    "c_d": 2.310203516453426,
+    "c_i": 1.4620404293293339,
+    "c_i_raw": 2.4620380300130056,
+    "c_d_discrete": 2.3102033720725825,
+    "c_i_discrete": 1.460034343649591
+   }
+  }
+ ],
+ "reference": "(the module's REFERENCE table for this case; trimmed)"
+}
+[exit code 0, wall time 54.0 s]
+
+### 5d compare with the report scored before the change (wall-clock fields left out)  (started 2026-12-03T20:49:05Z)
+$ PYTHONIOENCODING=utf-8 PYTHONPATH=src python <recorder>/compare.py demo_out/score_before.json demo_out/score_after.json
+equal apart from wall-clock and environment fields: True
+before: b3_re100kc5_d16_L7.75_p1_quick steps=1035 c_d=2.310203516453426 c_i=1.4620404293293339 max_div=4.8711035205428743e-14
+after: b3_re100kc5_d16_L7.75_p1_quick steps=1035 c_d=2.310203516453426 c_i=1.4620404293293339 max_div=4.8711035205428743e-14
+[exit code 0, wall time 0.1 s]
+
+### 5e the certificate does not name (Re, KC): score the variant to see which case ran  (started 2026-12-03T20:49:18Z)
+$ FLUIDCRAFT_B3_CASE=re35kc1 PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m fluidcraft.bench.cli score b3.B3 --quick --out demo_out/score_re35kc1.json
+[trimmed by the recorder: the command printed the full report (23035 bytes of JSON; the same report went to the --out file). Below is an excerpt re-rendered from that file: top-level fields, and per result the setup, the force coefficients of the last full period, the deviations from the module's references, timing and divergence. Cut: per-period rows, the last-period force series, velocity profile digests, figure readings and the reference table.]
+{
+ "case": "B3",
+ "impl": "ref",
+ "quick": true,
+ "checks": {
+  "ran": true,
+  "finite": true
+ },
+ "passed": true,
+ "full_size_checks": {
+  "finite": true
+ },
+ "full_size_passed": true,
+ "quick_rule": "ran, final states finite, and the case's own checks of finiteness, stability, determinism, round-off exactness and conservation (fluidcraft.bench.quick)",
+ "quick_states": [],
+ "convection_default": "quick",
+ "environment": {
+  "jax": "0.12.0.1",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64": true,
+  "python": "3.13.12",
+  "host": "<host>"
+ },
+ "results": [
+  {
+   "name": "b3_re35kc1_d16_L7.75_p1_quick",
+   "setup": {
+    "case": "re35kc1",
+    "re": 35.0,
+    "kc": 1.0,
+    "nu": 0.02857142857142857,
+    "period": 1.0,
+    "amplitude": 0.15915494309189535,
+    "d_over_h": 16,
+    "h": 0.0625,
+    "domain": 7.75,
+    "lengths": [
+     7.75,
+     7.75
+    ],
+    "bc": "wall",
+    "cells": [
+     124,
+     124
+    ],
+    "shape": [
+     128,
+     128
+    ],
+    "ghost": [
+     2,
+     2
+    ],
+    "centre": [
+     3.875,
+     3.875
+    ],
+    "steps_per_period": 480,
+    "dt": 0.0020833333333333333,
+    "periods": 1,
+    "sigma": 0.015238095238095238,
+    "cfl": 0.03333333333333333,
+    "scheme": "bdim",
+    "eps_cells": 1.0,
+    "wall_shift": false,
+    "convection": "quick",
+    "wall_shift_cells": null,
+    "tol": 1e-10,
+    "own_margin": 0.25,
+    "start": "t = -T/4, cylinder at +A at rest, fluid at rest",
+    "blocks": 15,
+    "steps_per_block": 40
+   },
+   "done": true,
+   "finite": true,
+   "seconds": 15.633997800003272,
+   "compile_seconds": 21.251535200004582,
+   "ms_per_step": 26.056663000005454,
+   "ns_per_cell_step": 1590.3724975589264,
+   "cg_iterations_per_solve_mean": 4.889166666666667,
+   "cg_iterations_per_solve_max": 6,
+   "max_div": 8.1601392309949e-15,
+   "deviation": {
+    "dutsch_table_2": {
+     "c_d": {
+      "reference": 5.39,
+      "difference": -0.3218249286736228,
+      "relative": -0.05970777897469811
+     },
+     "c_i": {
+      "reference": 1.36,
+      "difference": 0.07697165715321486,
+      "relative": 0.05659680673030504
+     }
+    },
+    "wang_1968_theory": {
+     "c_d": {
+      "reference": 4.848,
+      "difference": 0.22017507132637704,
+      "relative": 0.04541565002606787
+     },
+     "c_i": {
+      "reference": 1.382,
+      "difference": 0.05497165715321506,
+      "relative": 0.03977688650739151
+     }
+    }
+   },
+   "analysis": {
+    "steps": 600,
+    "full_periods": 1,
+    "t_end": 1.0,
+    "c_d": 5.068175071326377,
+    "c_i": 1.436971657153215,
+    "c_i_raw": 2.436964517697727,
+    "c_d_discrete": 5.068171002991267,
+    "c_i_discrete": 1.4350009921092268
+   }
+  }
+ ],
+ "reference": "(the module's REFERENCE table for this case; trimmed)"
+}
+[exit code 0, wall time 41.4 s]
+
+### 6 cost quote for a full run  (started 2026-12-03T20:50:00Z)
+$ PYTHONIOENCODING=utf-8 PYTHONPATH=src python -m fluidcraft.bench.cli advise --spec demo_out/spec.json
+Problem as read: geometry=cylinder, dim=2, body=prescribed, Re=35, cells=4194304, steps=38868, heat=none, target_error=0.01
+
+1. oscillating-cylinder: Cylinder oscillating in line in fluid at rest (Re 100, KC 5)  [validated; judged against its sources]
+   why: same geometry (cylinder); 2D; same body motion (prescribed); Re 35 inside the recorded Re 35 to 100
+   run: fluidcraft score b3.B3
+   grid: no recorded grid ladder with errors; see the entry's validated grids
+   cost: about 0.391 GPU hours on one H200 (estimate scaled from a recorded run (D/h 128 (2048^2 stored cells); JAX reference layer))
+   recorded (recorded): D/h 128 (2048^2 stored cells); JAX reference layer; cells 4.1943e+06, ms_per_step 36.21
+   misses: Without the wall shift the inertia coefficient does not converge.
+
+2. schaefer-turek-2d: Channel flow around a cylinder, Schaefer & Turek 2D-1 (Re 20) and 2D-2 (Re 100)  [validated; judged against its sources]
+   why: same geometry (cylinder); 2D; Re 35 inside the recorded Re 20 to 100
+   differs: body fixed, not prescribed
+   run: fluidcraft score b2.B2
+   grid: no recorded grid ladder with errors; see the entry's validated grids
+   recorded cost: none on record
+   misses: c_Lmax stays outside its interval even with the wall shift (0.971 against 0.99 to 1.01). c_Dmax is 0.96% below the interval with standard BDIM; inside with the wall shift. One grid on record (D/h 60.5).
+
+3. turek-hron-cfd: Cylinder with a rigid flag in a channel, Turek & Hron CFD1 to CFD3 (Re 20 to 200)  [report-only; reported, not judged (report-only)]
+   why: same geometry (cylinder); 2D; Re 35 inside the recorded Re 20 to 200
+   differs: body fixed, not prescribed
+   run: fluidcraft score b10.B10
+   grid: D/h 121 (target 1% not reached on recorded grids; finest recorded grid; recorded error -1.07% in CFD3 lift amplitude (relative error))
+   recorded (recorded): D/h 15.1 to t = 10 s; 2D CUDA whole step, tolerance 1e-4; wall_s 5.1
+   recorded (recorded): D/h 30.2 to t = 10 s; 2D CUDA whole step, tolerance 1e-4; wall_s 18
+   recorded (recorded): D/h 60.5 to t = 10 s; 2D CUDA whole step, tolerance 1e-4; wall_s 65.7
+   misses: Single source for CFD1 to CFD3: no independent CFD3 result found. No shedding at D/h 15.1.
+
+CUDA layer: built for sm_90, tested on H200 (every recorded cost is one H200). Other GPUs and CPUs: only the JAX reference layer runs; no timing on record there (no measurement).
+[exit code 0, wall time 1.9 s]
+

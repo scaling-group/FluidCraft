@@ -1,0 +1,40 @@
+diff --git a/src/fluidcraft/cases/bodies/oscillating_cylinder_2d.py b/src/fluidcraft/cases/bodies/oscillating_cylinder_2d.py
+index 1890d6f..588580e 100644
+--- a/src/fluidcraft/cases/bodies/oscillating_cylinder_2d.py
++++ b/src/fluidcraft/cases/bodies/oscillating_cylinder_2d.py
+@@ -67,6 +67,7 @@ from __future__ import annotations
+ import argparse
+ import json
+ import math
++import os
+ import platform
+ import sys
+ import time
+@@ -575,17 +576,23 @@ def environment() -> dict:
+ 
+ 
+ def run(quick: bool = False) -> dict:
+-    """``fluidcraft score oscillating_cylinder_2d.run``: (100, 5) on D/h = 16 and 32 (quick: one short coarse run). Reported, not judged."""
++    """``fluidcraft score oscillating_cylinder_2d.run``: (100, 5) on D/h = 16 and 32 (quick: one short coarse run). Reported, not judged.
++
++    ``FLUIDCRAFT_OSCILLATING_CYLINDER_CASE`` picks another key of ``PARAMETERS`` (default ``re100kc5``, the recorded case).
++    """
++    case = os.environ.get("FLUIDCRAFT_OSCILLATING_CYLINDER_CASE", "re100kc5")
++    if case not in PARAMETERS:
++        raise ValueError(f"FLUIDCRAFT_OSCILLATING_CYLINDER_CASE={case!r}; have {sorted(PARAMETERS)}")
+     if quick:
+-        sims = [simulate("re100kc5", 16, domain=7.75, periods=1)]
++        sims = [simulate(case, 16, domain=7.75, periods=1)]
+     else:
+-        sims = [simulate("re100kc5", d) for d in (16, 32)]
++        sims = [simulate(case, d) for d in (16, 32)]
+     reports = [report(s) for s in sims]
+     for r in reports:
+         r.pop("profiles", None)
+     checks = {"finite": all(r["finite"] for r in reports)}
+     return {"case": "B3", "impl": "ref", "quick": quick, "results": reports,
+-            "reference": REFERENCE["re100kc5"], "checks": checks, "passed": all(checks.values())}
++            "reference": REFERENCE[case], "checks": checks, "passed": all(checks.values())}
+ 
+ 
+ CASES = {"run": run}

@@ -1,0 +1,14 @@
+# Level-1 example: the catalogue's fixed sphere (sphere-re100-3d, bench case sphere_3d.run, Re 100) with its diameter 10%
+# larger. The body is the library program `sphere3d` named by its library name, so the envelope compares its
+# parameters with the anchor's: diameter 1.1 against 1.0, a relative change of 0.10, the largest change that is
+# still `adjacent` ("adjacent to a validated case, verification checks only, not validated"). The centre stays
+# where the case puts its own sphere. Diameter 1.2, or a copy of the program under another name, is `outside`.
+
+[case]
+anchor = "sphere-re100-3d"
+bench = "sphere_3d.run"
+level = 1
+
+[geometry]
+program = "sphere3d"
+params = { diameter = 1.1 }

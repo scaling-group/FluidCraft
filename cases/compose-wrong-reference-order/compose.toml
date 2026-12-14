@@ -1,0 +1,15 @@
+# Deliberately wrong L2 composition (negative check of the gate): the reference twin steps the temperature after the
+# flow (both temperature stages read the end-of-step velocity, both flow stages the start temperature), a module in
+# the wrong slot of the reference composition. Expected: compose.lockstep fails.
+
+[composition]
+name = "wrong-reference-order"
+step = "step3d.Flow3D"
+setup = "fluidcraft.cases.common.compositions_3d:cylinder_heat"
+reference = "fluidcraft.ref.buoyancy.make_step"
+params = { cells = 28, ghost = 2, cylinder = [0.5, 0.4, 0.15], ratio = 10.0, cs = 2.0, source = 4.0, wall_flux = 0.5, gravity = [0.0, -1.0, 0.0], beta = 1.0, t_ref = 0.5, convection = "quick", reference_order = "after" }
+
+[[modules]]
+cls = "heat3d.Heat3D"
+args = { buoyancy = true, scheme = "limited" }
+points = ["scalar *", "flow * pre-stage", "post-step"]

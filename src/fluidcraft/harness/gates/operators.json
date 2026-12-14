@@ -1,0 +1,16 @@
+{
+ "about": "Level-3 gates (core operators): thresholds are the frozen criteria of the operator (cases/<name>/criteria.json), bounded by these floors; ref.triad is a gate of this level in addition to the design's list.",
+ "gates": {
+  "ref.triad": {"levels": [3], "required": true, "threshold": {"jvp_fd_rel": 1e-5, "dot_rel": 1e-11}},
+  "cuda.triad": {"levels": [3], "required": "when criteria.json has kernel true"},
+  "cuda.lockstep": {"levels": [3], "required": "when criteria.json names device paths"}
+ },
+ "floors": {
+  "order_low": 1.8,
+  "triad.jvp_fd_rel": 1e-5,
+  "triad.dot_rel": 1e-11,
+  "device.rhs_rel": 1e-12,
+  "device.u_rel": 1e-10,
+  "device.phi_rel": 1e-10
+ }
+}

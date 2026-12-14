@@ -1,0 +1,10 @@
+# A square cavity of air heated from one side and cooled from the other at Ra 1e6. Its validation case is the
+# differentially heated cavity (cavity-natural-convection-2d) at Ra 1e6; `fluidcraft design` gives the resolution,
+# the accuracy to expect and the time here.
+
+[case]
+anchor = "cavity-natural-convection-2d"
+level = 1
+
+[knobs]
+ra = 1e6

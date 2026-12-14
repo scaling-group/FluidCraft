@@ -1,0 +1,9 @@
+# The lid-driven square cavity at Re 1000. Its validation case is the lid-driven cavity (lid-driven-cavity-2d) at
+# Re 1000; `fluidcraft design` gives the resolution, the accuracy to expect and the time here.
+
+[case]
+anchor = "lid-driven-cavity-2d"
+level = 1
+
+[knobs]
+re = 1000.0

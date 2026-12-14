@@ -1,0 +1,10 @@
+# A fixed circular cylinder at Re 3900 with a periodic span of pi D: a turbulent wake, run without a turbulence
+# model. Its validation case is cylinder-re3900-3d; `fluidcraft design` gives the resolution, the accuracy to expect and
+# the time here.
+
+[case]
+anchor = "cylinder-re3900-3d"
+level = 1
+
+[knobs]
+re = 3900.0

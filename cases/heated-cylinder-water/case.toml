@@ -1,0 +1,10 @@
+# A heated cylinder in a stream of water: Re 30, Pr 7, isothermal wall. Its validation case is the heated cylinder
+# (heated-cylinder-2d) at Pr 7; `fluidcraft design` gives the resolution, the accuracy to expect and the time here.
+
+[case]
+anchor = "heated-cylinder-2d"
+level = 1
+
+[knobs]
+re = 30.0
+pr = 7.0

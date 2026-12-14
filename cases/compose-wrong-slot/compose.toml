@@ -1,0 +1,15 @@
+# Deliberately wrong L2 composition (negative check of the gate): the temperature declared at the couple points of
+# the flow stages, where the temperature module records nothing; its buoyancy acts at the pre-stage points.
+# Expected: compose.manifest and compose.recipe fail.
+
+[composition]
+name = "wrong-slot"
+step = "step3d.Flow3D"
+setup = "fluidcraft.cases.common.compositions_3d:cylinder_heat"
+reference = "fluidcraft.ref.buoyancy.make_step"
+params = { cells = 28, ghost = 2, cylinder = [0.5, 0.4, 0.15], ratio = 10.0, cs = 2.0, source = 4.0, wall_flux = 0.5, gravity = [0.0, -1.0, 0.0], beta = 1.0, t_ref = 0.5, convection = "quick" }
+
+[[modules]]
+cls = "heat3d.Heat3D"
+args = { buoyancy = true, scheme = "limited" }
+points = ["scalar *", "flow * couple", "post-step"]

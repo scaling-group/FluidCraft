@@ -1,0 +1,20 @@
+# L2 composition: two boxes hinged about fixed axes in a channel (inflow, convective outflow, walls, slip sides),
+# one unknown each, coupled to the flow implicitly. Gate: fluidcraft compose gate <this file>
+
+[composition]
+name = "two-hinged-leaflets"
+step = "step3d.Flow3D"
+setup = "fluidcraft.cases.common.compositions_3d:two_leaflets"
+reference = "fluidcraft.ref.hinged.make_hinged_step"
+params = { cells = [62, 30, 30], convection = "quick" }
+
+[[modules]]
+cls = "rigid3d.Rigid3D"
+points = ["pre-step", "flow * pre-stage", "flow * immerse", "flow * elliptic-solve", "flow * couple",
+          "flow * project", "flow 1 post-stage", "post-step"]
+
+[modules.args]
+bodies = [
+  { kind = "hinged_box", hs = [0.125, 0.03, 0.3], c0 = [0.0, -0.125, 0.0], hinge = [0.7, 0.85, 0.5], axis = [0.0, 0.0, 1.0], density_ratio = 1.0, e0 = [[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], lower = -0.1, upper = 1.0 },
+  { kind = "hinged_box", hs = [0.125, 0.03, 0.3], c0 = [0.0, 0.125, 0.0], hinge = [0.7, 0.15, 0.5], axis = [0.0, 0.0, 1.0], density_ratio = 1.3, e0 = [[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], lower = -1.0, upper = 0.1 },
+]

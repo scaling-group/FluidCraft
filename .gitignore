@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# JAX / profiling
+.jax_cache/
+*.prof
+
+# Generated data and results
+runs/
+artifacts/
+outputs/
+
+# Job folders of fluidcraft session and fluidcraft call
+.fluidcraft/
+
+# Full-suite runs of the operator gate (fluidcraft operator gate --run-suite without --suite-dir)
+.fluidcraft-suite/
+
+# CUDA build tree and installed extension modules (cuda/install.sh)
+build/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# agent worktrees and local settings; the skills links stay (Claude Code reads .claude/skills, Codex and Gemini CLI
+# read .agents/skills)
+.claude/*
+!.claude/skills
+.agents/*
+!.agents/skills

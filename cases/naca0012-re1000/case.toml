@@ -1,0 +1,9 @@
+# An airfoil (NACA 0012) at Re 1000 and 10 degrees angle of attack, with its unsteady wake. Its validation case is
+# naca0012-2d; `fluidcraft design` gives the resolution, the accuracy to expect and the time here.
+
+[case]
+anchor = "naca0012-2d"
+level = 1
+
+[knobs]
+te = "sharp"

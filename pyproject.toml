@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fluidcraft"
+version = "0.0.1"
+description = "GPU solver for incompressible flow, heat transfer and fluid-structure interaction with moving bodies"
+readme = "README.md"
+requires-python = ">=3.12"
+# Floors are the versions the test suite ran with (JAX 0.12.0.1, NumPy 2.5.4, SciPy 1.18.1); older versions are untested.
+# SciPy is needed because case discovery (`fluidcraft list`) imports every case module.
+dependencies = [
+    "jax>=0.12.0",
+    "numpy>=2.5",
+    "scipy>=1.18",
+    # the agent tools (`fluidcraft call`, `fluidcraft session`) check their arguments with it
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Build tools of the CUDA extension in cuda/ (also needs the CUDA 12 toolkit and jax[cuda12]).
+cuda = ["nanobind>=2.0", "cmake>=3.26", "ninja"]
+
+[project.scripts]
+fluidcraft = "fluidcraft.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fluidcraft"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/suite"]
+# the repository root, so that the tests import tests.checks and tests.benchmarks
+pythonpath = ["."]

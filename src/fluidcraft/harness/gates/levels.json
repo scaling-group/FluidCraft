@@ -1,0 +1,137 @@
+{
+ "schema": "fluidcraft-gate-levels/1",
+ "version": 1,
+ "about": "Allowed paths and gates of each harness level (docs/harness.md, 'gate'). Read by fluidcraft.harness.allowed_paths and fluidcraft.harness.gate_pipeline from the judge's checkout only.",
+ "protected": [
+  "src/fluidcraft/harness/**",
+  "src/fluidcraft/geometry/**",
+  "src/fluidcraft/cases/data/**",
+  "tests/**",
+  "cases/_*/**",
+  "!src/fluidcraft/harness/operator_slots.json"
+ ],
+ "never": [
+  "**/.*",
+  "**/.*/**",
+  "**/conftest.py",
+  "**/sitecustomize.py",
+  "**/usercustomize.py",
+  "**/__init__.pyi",
+  "**/*.pth",
+  "**/__pycache__/**",
+  "**/*.pyc",
+  "**/*.pyd",
+  "**/*.so",
+  "**/*.dll",
+  "**/*.dylib",
+  "**/*.exe",
+  "**/*.whl",
+  "**/*.egg-info/**",
+  "pyproject.toml",
+  "setup.py",
+  "setup.cfg",
+  "pytest.ini",
+  "tox.ini",
+  "noxfile.py",
+  "MANIFEST.in"
+ ],
+ "modes": ["100644"],
+ "max_bytes": 1000000,
+ "pinned": [
+  {"path": "src/fluidcraft/ref/ops.py", "name": "CONVECTION", "rule": "keys_preserved",
+   "why": "an existing convection scheme keeps its definition; a new scheme is a new key"},
+  {"path": "src/fluidcraft/ref/ops.py", "name": "DEFAULT_CONVECTION", "rule": "unchanged",
+   "why": "changing a default is a person's decision"}
+ ],
+ "levels": {
+  "0": {
+   "name": "read only",
+   "allow": [],
+   "gates": []
+  },
+  "1": {
+   "name": "parameters, boundaries, shapes",
+   "inherits": 0,
+   "allow": [
+    {"glob": "cases/*/case.toml", "changes": ["A", "M"]},
+    {"glob": "cases/*/geometry.py", "changes": ["A", "M"], "python": "pure"},
+    {"glob": "cases/*/README.md", "changes": ["A", "M"]}
+   ],
+   "gates": [
+    {"name": "judge.paths", "required": true, "owner": "judge"},
+    {"name": "judge.tree", "required": true, "owner": "judge"},
+    {"name": "scan.env", "required": true, "owner": "judge"},
+    {"name": "scan.python", "required": true, "owner": "judge"},
+    {"name": "spec.schema", "required": true, "when": "cases/*/case.toml", "owner": "spec"},
+    {"name": "spec.layout", "required": true, "when": "cases/*/case.toml", "owner": "spec"},
+    {"name": "run.health", "required": true, "when": "cases/*/case.toml", "owner": "spec"},
+    {"name": "run.reference", "required": false, "owner": "spec"},
+    {"name": "default.bitwise", "required": true, "when": "cases/*/case.toml", "owner": "geometry"},
+    {"name": "geom.trace", "required": true, "when": ["cases/*/geometry.py", "cases/*/case.toml"], "owner": "geometry"},
+    {"name": "geom.eikonal", "required": true, "when": ["cases/*/geometry.py", "cases/*/case.toml"], "owner": "geometry"},
+    {"name": "geom.normal", "required": true, "when": ["cases/*/geometry.py", "cases/*/case.toml"], "owner": "geometry"},
+    {"name": "geom.thickness", "required": true, "when": ["cases/*/geometry.py", "cases/*/case.toml"], "owner": "geometry"},
+    {"name": "geom.clearance", "required": true, "when": ["cases/*/geometry.py", "cases/*/case.toml"], "owner": "geometry"},
+    {"name": "geom.closed", "required": true, "when": ["cases/*/geometry.py", "cases/*/case.toml"], "owner": "geometry"},
+    {"name": "trust.distance", "required": false, "owner": "trust"},
+    {"name": "heldout.regression", "required": false, "owner": "judge", "threshold": {"rtol": 1e-9, "atol": 1e-12}}
+   ]
+  },
+  "2": {
+   "name": "composition",
+   "inherits": 1,
+   "allow": [
+    {"glob": "cases/*/compose.toml", "changes": ["A", "M"]},
+    {"glob": "src/fluidcraft/cases/*/*.py", "changes": ["A"], "python": "module"},
+    {"glob": "src/fluidcraft/cases/*/*.py", "changes": ["M"], "python": "module", "check": "knobs_only"},
+    {"glob": "tests/suite/test_*.py", "changes": ["A"], "python": "module", "protected_add": true},
+    {"glob": "cuda/**/*.cu", "changes": ["A"]},
+    {"glob": "cuda/**/*.cuh", "changes": ["A"]},
+    {"glob": "cuda/**/*.h", "changes": ["A"]},
+    {"glob": "cuda/**/*.cpp", "changes": ["A"]},
+    {"glob": "cuda/**/CMakeLists.txt", "changes": ["M"]}
+   ],
+   "gates": [
+    {"name": "scan.cuda", "required": true, "when": "cuda/**", "owner": "judge"},
+    {"name": "compose.recipe", "required": true, "when": "cases/*/compose.toml", "owner": "compose"},
+    {"name": "compose.lockstep", "required": true, "when": "cases/*/compose.toml", "owner": "compose"},
+    {"name": "compose.repeat", "required": true, "when": "cases/*/compose.toml", "owner": "compose"},
+    {"name": "compose.invariants", "required": true, "when": "cases/*/compose.toml", "owner": "compose"},
+    {"name": "compose.isolation", "required": true, "when": "cases/*/compose.toml", "owner": "compose"},
+    {"name": "regress.affected", "required": true, "when": "cases/*/compose.toml", "owner": "compose"}
+   ]
+  },
+  "3": {
+   "name": "core operators",
+   "inherits": 2,
+   "allow": [
+    {"glob": "cases/*/criteria.md", "changes": ["A"]},
+    {"glob": "cases/*/criteria.json", "changes": ["A"]},
+    {"glob": "cases/*/criteria.lock.json", "changes": ["A"]},
+    {"glob": "src/fluidcraft/ref/**/*.py", "changes": ["A", "M"], "python": "library"},
+    {"glob": "src/fluidcraft/cuda/**/*.py", "changes": ["A", "M"], "python": "library"},
+    {"glob": "src/fluidcraft/cuda/kernels/**/*.py", "changes": ["A", "M"], "python": "library"},
+    {"glob": "src/fluidcraft/core/**/*.py", "changes": ["A", "M"], "python": "library"},
+    {"glob": "cuda/**/*.cu", "changes": ["M"]},
+    {"glob": "cuda/**/*.cuh", "changes": ["M"]},
+    {"glob": "cuda/**/*.h", "changes": ["M"]},
+    {"glob": "cuda/**/*.cpp", "changes": ["M"]},
+    {"glob": "cuda/**/*.cmake", "changes": ["A", "M"]},
+    {"glob": "cuda/**/CMakeLists.txt", "changes": ["A"]},
+    {"glob": "src/fluidcraft/harness/operator_slots.json", "changes": ["M"], "check": "json_append_only"}
+   ],
+   "gates": [
+    {"name": "scan.defaults", "required": true, "owner": "judge"},
+    {"name": "criteria.frozen", "required": true, "owner": "operator"},
+    {"name": "ref.order", "required": true, "owner": "operator"},
+    {"name": "ref.order.heldout", "required": true, "owner": "operator"},
+    {"name": "cuda.lockstep", "required": true, "when": "cuda/**", "owner": "operator"},
+    {"name": "cuda.triad", "required": true, "when": "cuda/**", "owner": "operator"},
+    {"name": "cuda.determinism", "required": true, "owner": "operator"},
+    {"name": "option.off", "required": true, "owner": "operator"},
+    {"name": "regress.catalogue", "required": true, "owner": "operator"},
+    {"name": "perf.step", "required": false, "owner": "operator"}
+   ]
+  }
+ }
+}

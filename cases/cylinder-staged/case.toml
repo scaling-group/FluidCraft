@@ -1,0 +1,13 @@
+# A cylinder in a free stream at Re 100, run in stages: a first look on a coarse grid, then a finer grid from its
+# state. Change re, the box (lu, ld, height) or anything else; `fluidcraft design` recommends the resolution.
+[case]
+anchor = "cylinder-re100-2d"
+level = 1
+
+[knobs]
+re = 100.0
+lu = 20.0
+ld = 25.5
+height = 80.0
+look_d = 8
+look_t = 60.0

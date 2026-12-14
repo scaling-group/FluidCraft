@@ -1,0 +1,8 @@
+[CUDA_Compiler_jll]
+version = "12.9"
+
+[CUDA_Driver_jll]
+compat = "false"
+
+[CUDA_Runtime_jll]
+version = "12.9"

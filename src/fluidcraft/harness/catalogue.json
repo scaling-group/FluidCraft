@@ -1,0 +1,3734 @@
+{
+ "schema": "fluidcraft-catalogue/1",
+ "about": "Validated classic and showcase cases of FluidCraft. Every number is a recorded result; references are cited by paper. status: code-verification (exact or analytic solution), validated (two or more independent sources), report-only (one source, one comparison party, or swimming speed: reported, not judged), showcase (verification checks and grid-to-grid differences, no external reference). Errors are relative to the reference unless said otherwise. Every recorded cost is one H200 (the CUDA layer is built for sm_90 and tested on H200); 'arithmetic' marks a number derived from recorded numbers, 'estimate' a number that was estimated in the record. The immersed boundary (BDIM) is first order at the wall; the interior discretisation is second order. 'wall shift' is the optional BDIM wall correction (off by default). Speed is quoted only for unsteady flows, with its scope.",
+ "cases": [
+  {
+   "id": "taylor-green-abc",
+   "title": "2D Taylor-Green vortex and 3D ABC flow: order of accuracy against the exact solution",
+   "status": "code-verification",
+   "bench_case": "taylor_green_abc.run",
+   "entry": "fluidcraft score taylor_green_abc.run",
+   "quick": true,
+   "physics": {
+    "dim": "generic",
+    "geometry": "periodic-box",
+    "family": "periodic",
+    "body": "none",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "periodic",
+     "exact solution",
+     "order of accuracy"
+    ]
+   },
+   "regime": {
+    "Re": [
+     10,
+     100
+    ]
+   },
+   "solver_path": "JAX reference layer, periodic stepper (central scheme named by the case)",
+   "knobs": [
+    {
+     "name": "nu",
+     "how": "argument of cases.spatial_convergence / temporal_convergence",
+     "recorded": "0.01 (2D space), 0.1 (2D time), 0.05 (3D)"
+    },
+    {
+     "name": "grids",
+     "how": "argument ns of cases.spatial_convergence",
+     "recorded": "16 to 256 (2D), 16 to 64 (3D)"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "observed spatial order of the velocity L2 error, 2D (nu 0.01, t 1, CFL 0.25)",
+     "reference": {
+      "value": 2.0,
+      "sources": [
+       "exact solution (Taylor & Green 1937)"
+      ]
+     },
+     "ours": "1.995, 1.999, 2.000, 2.000 between n = 16, 32, 64, 128, 256",
+     "error": null,
+     "grid": "16^2 to 256^2",
+     "scheme": "central",
+     "wall": "none",
+     "judged": true
+    },
+    {
+     "quantity": "observed spatial order of the velocity L2 error, 3D ABC flow (nu 0.05, t 0.5)",
+     "reference": {
+      "value": 2.0,
+      "sources": [
+       "exact solution (ABC flow)"
+      ]
+     },
+     "ours": "1.995, 1.999 between n = 16, 32, 64",
+     "error": null,
+     "grid": "16^3 to 64^3",
+     "scheme": "central",
+     "wall": "none",
+     "judged": true
+    },
+    {
+     "quantity": "observed temporal order (self-convergence on one grid)",
+     "reference": {
+      "value": 2.0,
+      "sources": [
+       "Heun time integration (formal order 2)"
+      ]
+     },
+     "ours": "2.00 to 2.03",
+     "error": null,
+     "grid": "64^2",
+     "scheme": "central and quick",
+     "wall": "none",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "With the default QUICK scheme the velocity error has another order on these grids (3.0 to 3.55 in 2D); the case therefore names the central scheme."
+   ],
+   "cost": {
+    "runs": [],
+    "quick": {
+     "seconds": 8.3,
+     "hardware": "H200",
+     "kind": "recorded",
+     "source": "quick certificate",
+     "note": "wall time of fluidcraft certify --quick (version 2), compilation included"
+    }
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [
+     {
+      "name": "2d_spatial_order_l2_u",
+      "path": "spatial_2d.orders.l2_u[-1]",
+      "min": 1.9,
+      "max": 2.1,
+      "reference": "exact solution: order 2"
+     },
+     {
+      "name": "2d_temporal_order_l2_u",
+      "path": "temporal_2d.orders.l2_u[-1]",
+      "min": 1.8,
+      "max": 2.2,
+      "reference": "Heun: order 2"
+     },
+     {
+      "name": "3d_spatial_order_l2_u",
+      "path": "spatial_3d.orders.l2_u[-1]",
+      "min": 1.9,
+      "max": 2.1,
+      "reference": "exact solution: order 2"
+     }
+    ],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      10.0,
+      100.0
+     ]
+    },
+    "regime_by_knob": {
+     "nu_2d": {
+      "Re": [
+       100.0,
+       100.0
+      ]
+     },
+     "nu_temporal": {
+      "Re": [
+       10.0,
+       10.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "t_end_2d": [
+      1.0
+     ],
+     "cfl": [
+      0.25
+     ],
+     "n_temporal": [
+      64
+     ],
+     "grids_3d": [
+      [
+       16,
+       32,
+       64
+      ]
+     ],
+     "nu_3d": [
+      0.05
+     ]
+    },
+    "geometry": {
+     "geometry": "periodic-box",
+     "family": "periodic",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, periodic stepper (central scheme named by the case)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central",
+      "quick"
+     ],
+     "wall": [
+      "none"
+     ]
+    },
+    "resolution": {
+     "knob": "grids_2d",
+     "recorded": [
+      16,
+      256
+     ],
+     "min_judged": 16
+    },
+    "status": "code-verification",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "taylor-couette-2d",
+   "title": "Taylor-Couette flow between two immersed cylinders: torque against the analytic solution",
+   "status": "code-verification",
+   "bench_case": "taylor_couette_2d.run",
+   "entry": "fluidcraft score taylor_couette_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "annulus",
+    "family": "internal",
+    "body": "prescribed",
+    "heat": "none",
+    "steady": true,
+    "tags": [
+     "immersed wall",
+     "analytic solution",
+     "rotating wall"
+    ]
+   },
+   "regime": {
+    "Re": null
+   },
+   "solver_path": "JAX reference layer, BDIM immersed walls in a periodic box",
+   "knobs": [
+    {
+     "name": "grid",
+     "how": "module constants of fluidcraft.cases.flows.taylor_couette_2d",
+     "recorded": "N = 256"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "torque on the inner cylinder",
+     "reference": {
+      "value": "-4 pi rho nu B (analytic)",
+      "sources": [
+       "analytic Couette solution"
+      ]
+     },
+     "ours": "standard BDIM 1.91% off; with wall shift 0.134% off",
+     "error": 0.0191,
+     "grid": "N = 256",
+     "scheme": "central",
+     "wall": "standard BDIM; wall shift",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "BDIM is first order at the wall: the standard torque error is 1.91% at N = 256."
+   ],
+   "cost": {
+    "runs": []
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {},
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "annulus",
+     "family": "internal",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, BDIM immersed walls in a periodic box"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "standard BDIM",
+      "wall shift"
+     ]
+    },
+    "resolution": null,
+    "status": "code-verification",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "schaefer-turek-2d",
+   "title": "Channel flow around a cylinder, Schaefer & Turek 2D-1 (Re 20) and 2D-2 (Re 100)",
+   "status": "validated",
+   "bench_case": "schaefer_turek_2d.run",
+   "entry": "fluidcraft score schaefer_turek_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "channel",
+     "vortex shedding",
+     "benchmark interval"
+    ]
+   },
+   "regime": {
+    "Re": [
+     20,
+     100
+    ]
+   },
+   "solver_path": "JAX reference layer, bounded channel with BDIM",
+   "geometry": {
+    "program": "cylinder2d",
+    "frame": [
+     "diameter",
+     "centre"
+    ],
+    "how": "a [geometry] table in the case spec (a library name or a geometry.py); fluidcraft geometry check runs the gates"
+   },
+   "knobs": [
+    {
+     "name": "levels",
+     "how": "environment FLUIDCRAFT_SCHAEFER_TUREK_2D_LEVELS",
+     "recorded": "D/h 60.5 (finest on record)"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "2D-2 maximum drag coefficient c_Dmax",
+     "reference": {
+      "range": [
+       3.22,
+       3.24
+      ],
+      "sources": [
+       "Schaefer & Turek 1996 (benchmark interval from several groups)"
+      ]
+     },
+     "ours": "3.189 (standard BDIM); 3.226 with wall shift",
+     "error": -0.0096,
+     "grid": "D/h 60.5",
+     "scheme": "central",
+     "wall": "standard BDIM; wall shift",
+     "judged": true,
+     "note": "error is the distance to the lower end of the interval (arithmetic)"
+    },
+    {
+     "quantity": "2D-2 maximum lift coefficient c_Lmax",
+     "reference": {
+      "range": [
+       0.99,
+       1.01
+      ],
+      "sources": [
+       "Schaefer & Turek 1996"
+      ]
+     },
+     "ours": "0.952 (standard BDIM); 0.971 with wall shift",
+     "error": -0.038,
+     "grid": "D/h 60.5",
+     "scheme": "central",
+     "wall": "standard BDIM; wall shift",
+     "judged": true,
+     "note": "error is the distance to the lower end of the interval (arithmetic)"
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "c_Lmax stays outside its interval even with the wall shift (0.971 against 0.99 to 1.01).",
+    "c_Dmax is 0.96% below the interval with standard BDIM; inside with the wall shift.",
+    "One grid on record (D/h 60.5)."
+   ],
+   "cost": {
+    "runs": [],
+    "quick": {
+     "seconds": 63.5,
+     "hardware": "H200",
+     "kind": "recorded",
+     "source": "quick certificate",
+     "note": "wall time of fluidcraft certify --quick (version 2), compilation included"
+    }
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      20,
+      100
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, bounded channel with BDIM"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "standard BDIM",
+      "wall shift"
+     ]
+    },
+    "resolution": {
+     "knob": "levels",
+     "recorded": [
+      0,
+      2
+     ],
+     "min_judged": 2
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "turek-hron-cfd-2d",
+   "title": "Cylinder with a rigid flag in a channel, Turek & Hron CFD1 to CFD3 (Re 20 to 200)",
+   "status": "report-only",
+   "bench_case": "turek_hron_cfd_2d.run",
+   "entry": "fluidcraft score turek_hron_cfd_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "channel",
+     "vortex shedding",
+     "rigid flag"
+    ]
+   },
+   "regime": {
+    "Re": [
+     20,
+     200
+    ]
+   },
+   "solver_path": "JAX reference layer; 2D CUDA whole step (fast.Flow2D) for the timings",
+   "knobs": [
+    {
+     "name": "levels",
+     "how": "environment FLUIDCRAFT_TUREK_HRON_LEVELS",
+     "recorded": "D/h 15.1, 30.2, 60.5, 121"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "CFD3 (Re 200): mean drag, lift amplitude, frequency",
+     "reference": {
+      "value": "Turek & Hron 2006 reference values",
+      "sources": [
+       "Turek & Hron 2006"
+      ]
+     },
+     "ours": "-0.51%, -1.07%, +1.08% at D/h 121",
+     "error": -0.0107,
+     "grid": "D/h 121",
+     "scheme": "central",
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "single source: reported, not judged"
+    }
+   ],
+   "grids": {
+    "unit": "D/h",
+    "quantity": "CFD3 lift amplitude (relative error)",
+    "ladder": [
+     {
+      "resolution": 15.1,
+      "error": null,
+      "note": "steady, no shedding"
+     },
+     {
+      "resolution": 30.2,
+      "error": -0.229,
+      "note": "drag -1.43%, frequency +0.68%; periodic state not yet formed"
+     },
+     {
+      "resolution": 60.5,
+      "error": -0.066,
+      "note": "drag -1.01%, frequency +0.96%"
+     },
+     {
+      "resolution": 121,
+      "error": -0.0107,
+      "note": "drag -0.51%, frequency +1.08%"
+     }
+    ],
+    "observed_order": null
+   },
+   "misses": [
+    "Single source for CFD1 to CFD3: no independent CFD3 result found.",
+    "No shedding at D/h 15.1."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "D/h 15.1 to t = 10 s",
+      "path": "2D CUDA whole step, tolerance 1e-4",
+      "hardware": "H200",
+      "wall_s": 5.1,
+      "kind": "recorded",
+      "note": "single run"
+     },
+     {
+      "label": "D/h 30.2 to t = 10 s",
+      "path": "2D CUDA whole step, tolerance 1e-4",
+      "hardware": "H200",
+      "wall_s": 18.0,
+      "kind": "recorded",
+      "note": "single run"
+     },
+     {
+      "label": "D/h 60.5 to t = 10 s",
+      "path": "2D CUDA whole step, tolerance 1e-4",
+      "hardware": "H200",
+      "wall_s": 65.7,
+      "kind": "recorded",
+      "note": "single run"
+     },
+     {
+      "label": "D/h 121 to t = 10 s",
+      "path": "2D CUDA whole step, tolerance 1e-4",
+      "hardware": "H200",
+      "wall_s": 298.4,
+      "kind": "recorded",
+      "note": "single run"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      20,
+      200
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer; 2D CUDA whole step (fast.Flow2D) for the timings"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "levels",
+     "recorded": [
+      0,
+      3
+     ],
+     "min_judged": 0
+    },
+    "status": "report-only",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "cylinder-re100-2d",
+   "title": "Fixed cylinder in a uniform stream at Re 100 (Strouhal number); spring-mounted cylinder reported",
+   "status": "validated",
+   "bench_case": "cylinder_re100_2d.run",
+   "entry": "fluidcraft score cylinder_re100_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "vortex shedding",
+     "Strouhal number",
+     "vortex-induced vibration"
+    ]
+   },
+   "regime": {
+    "Re": [
+     100,
+     100
+    ]
+   },
+   "solver_path": "JAX reference layer, BDIM with rigid-body coupling",
+   "knobs": [
+    {
+     "name": "D/h, domain",
+     "how": "spec of fluidcraft.cases.bodies.cylinder_re100_2d",
+     "recorded": "D/h 16, 24; blockage 1.25% and 5%"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "Strouhal number, fixed cylinder",
+     "reference": {
+      "range": [
+       0.162,
+       0.167
+      ],
+      "sources": [
+       "Stansby & Slaouti 1993",
+       "Anagnostopoulos 1994",
+       "Henderson 1995",
+       "Zhou, So & Lam 1999",
+       "Shiels, Leonard & Roshko 2001"
+      ]
+     },
+     "ours": "0.1666 (D/h 16), 0.1673 (D/h 24), blockage 1.25%",
+     "error": 0.0018,
+     "grid": "D/h 16, 24",
+     "scheme": "central",
+     "wall": "standard BDIM",
+     "judged": true,
+     "note": "D/h 24 is 0.0003 above the range (error to the upper end, arithmetic)"
+    },
+    {
+     "quantity": "oscillation amplitude, spring-mounted cylinder",
+     "reference": {
+      "value": "Prasanth & Mittal 2008",
+      "sources": [
+       "Prasanth & Mittal 2008"
+      ]
+     },
+     "ours": "3% to 7% low; zero-mass limit 17% to 21% low",
+     "error": null,
+     "grid": "D/h 16, 24",
+     "scheme": "central",
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "single source each: reported, not judged; cause of the shortfall not found"
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "On the small domain (blockage 5%) St is 0.170 to 0.171, above the range.",
+    "Spring-mounted amplitudes 3% to 7% low and 17% to 21% low in the zero-mass limit (single sources)."
+   ],
+   "cost": {
+    "runs": []
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      100.0,
+      100.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       100.0,
+       100.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "lu": [
+      10.0
+     ],
+     "ld": [
+      25.5
+     ],
+     "height": [
+      20.0
+     ],
+     "look_d": [
+      8
+     ],
+     "look_t": [
+      60.0
+     ]
+    },
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, BDIM with rigid-body coupling"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "d",
+     "recorded": [
+      16,
+      32
+     ],
+     "min_judged": 16
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "oscillating-cylinder-2d",
+   "title": "Cylinder oscillating in line in fluid at rest (Re 100, KC 5)",
+   "status": "validated",
+   "bench_case": "oscillating_cylinder_2d.run",
+   "entry": "fluidcraft score oscillating_cylinder_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "prescribed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "prescribed motion",
+     "added mass",
+     "in-line force"
+    ]
+   },
+   "regime": {
+    "Re": [
+     35,
+     100
+    ]
+   },
+   "solver_path": "JAX reference layer, BDIM with prescribed motion",
+   "geometry": {
+    "program": "cylinder2d",
+    "frame": [
+     "diameter",
+     "centre"
+    ],
+    "how": "a [geometry] table in the case spec (a traceable program with a centre parameter, which the case moves; the table cannot set it); fluidcraft geometry check runs the gates"
+   },
+   "knobs": [
+    {
+     "name": "Re, KC, D/h",
+     "how": "spec of fluidcraft.cases.bodies.oscillating_cylinder_2d",
+     "recorded": "Re 100 KC 5, D/h up to 128; Re 35 KC 1"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "drag and inertia coefficients c_d, c_i",
+     "reference": {
+      "range": "c_d 2.09 to 2.10, c_i 1.45 to 1.47",
+      "sources": [
+       "Duetsch, Durst, Becker & Lienhart 1998",
+       "Uzunoglu, Tan & Price 2001",
+       "Yuan, Zhong & Zhang 2015",
+       "Yuan & Zhong 2016"
+      ]
+     },
+     "ours": "-0.20% (c_d) and +0.69% (c_i) against Duetsch after the measured domain correction; second order over four grids",
+     "error": 0.0069,
+     "grid": "four grids up to D/h 128",
+     "scheme": "central",
+     "wall": "wall shift",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "Without the wall shift the inertia coefficient does not converge."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "D/h 128 (2048^2 stored cells)",
+      "path": "JAX reference layer",
+      "hardware": "H200",
+      "cells": 4194304,
+      "ms_per_step": 36.21,
+      "kind": "recorded"
+     }
+    ],
+    "quick": {
+     "seconds": 17.1,
+     "hardware": "H200",
+     "kind": "recorded",
+     "source": "quick certificate",
+     "note": "wall time of fluidcraft certify --quick (version 2), compilation included"
+    }
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      100.0,
+      100.0
+     ],
+     "KC": [
+      5.0,
+      5.0
+     ]
+    },
+    "regime_by_knob": {
+     "case": {
+      "Re": [
+       100.0,
+       100.0
+      ],
+      "KC": [
+       5.0,
+       5.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "L": [
+      15.5
+     ],
+     "periods": [
+      null
+     ],
+     "bc": [
+      "wall"
+     ],
+     "scheme": [
+      "bdim"
+     ],
+     "shift": [
+      true
+     ],
+     "eps": [
+      1.0
+     ],
+     "tol": [
+      1e-10
+     ]
+    },
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, BDIM with prescribed motion"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "wall shift"
+     ]
+    },
+    "resolution": {
+     "knob": "d",
+     "recorded": [
+      16,
+      128
+     ],
+     "min_judged": 16
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "taylor-green-re1600-3d",
+   "title": "3D Taylor-Green vortex at Re 1600 (transition): dissipation rate against a spectral reference",
+   "status": "report-only",
+   "bench_case": "taylor_green_re1600_3d.run",
+   "entry": "fluidcraft score taylor_green_re1600_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "periodic-box",
+    "family": "periodic",
+    "body": "none",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "periodic",
+     "transition",
+     "dissipation"
+    ]
+   },
+   "regime": {
+    "Re": [
+     1600,
+     1600
+    ]
+   },
+   "solver_path": "JAX reference layer; periodic 3D CUDA step (fast.step3d) for the timings",
+   "knobs": [
+    {
+     "name": "grid",
+     "how": "module constants of fluidcraft.cases.flows.taylor_green_re1600_3d",
+     "recorded": "64^3 to 512^3"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "relative L2 error of the dissipation rate eps(t) on [0, 10]",
+     "reference": {
+      "value": "spectral solution at 512^3",
+      "sources": [
+       "HiOCFD workshop case C3.5 spectral reference"
+      ]
+     },
+     "ours": "14.6%, 9.46%, 2.64%, 0.64% at 64^3 to 512^3 (reference layer, central); CUDA step 2.57% (256^3), 0.66% (512^3); QUICK reference layer 2.33% (256^3), 0.75% (512^3)",
+     "error": 0.0064,
+     "grid": "512^3",
+     "scheme": "central",
+     "wall": "none",
+     "judged": false,
+     "note": "one reference series: reported, not judged"
+    }
+   ],
+   "grids": {
+    "unit": "cells per side",
+    "quantity": "L2 error of eps(t) (reference layer, central)",
+    "ladder": [
+     {
+      "resolution": 64,
+      "error": 0.146
+     },
+     {
+      "resolution": 128,
+      "error": 0.0946
+     },
+     {
+      "resolution": 256,
+      "error": 0.0264
+     },
+     {
+      "resolution": 512,
+      "error": 0.0064
+     }
+    ],
+    "observed_order": null
+   },
+   "misses": [
+    "Single reference series."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "256^3 to t* = 10",
+      "path": "periodic 3D CUDA step, central, tolerance 1e-3 with extrapolated warm start",
+      "hardware": "H200",
+      "cells": 16777216,
+      "wall_s": 3.267,
+      "ns_per_cell_step": 0.273,
+      "kind": "recorded",
+      "note": "median of 3 launches"
+     },
+     {
+      "label": "512^3 to t* = 10",
+      "path": "periodic 3D CUDA step, central, tolerance 1e-3 with extrapolated warm start",
+      "hardware": "H200",
+      "cells": 134217728,
+      "steps": 1563,
+      "wall_s": 49.98,
+      "ns_per_cell_step": 0.209,
+      "kind": "recorded",
+      "note": "median of 3 launches"
+     },
+     {
+      "label": "512^3, one step",
+      "path": "JAX reference layer, FFT projection",
+      "hardware": "H200",
+      "cells": 134217728,
+      "ms_per_step": 55.3,
+      "kind": "recorded"
+     }
+    ]
+   },
+   "speed": {
+    "statement": "4.5 to 4.8 times WaterLily.jl 1.11 at 512^3 on the same H200 (49.98 s against 241.9 s; 63.66 s against 288.3 s), at matched post-projection divergence, to t* = 10, median of 3 launches",
+    "scope": "periodic box without a body; periodic 3D CUDA step with the central convection scheme; solver tolerance and warm start chosen on this case; with settings not tuned on it 2.84 times (tolerance 1e-4) and 1.08 times (tolerance 1e-10) against WaterLily's default"
+   },
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      1600,
+      1600
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "periodic-box",
+     "family": "periodic",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer; periodic 3D CUDA step (fast.step3d) for the timings"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "none"
+     ]
+    },
+    "resolution": null,
+    "status": "report-only",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "sphere-re100-3d",
+   "title": "Fixed sphere in a uniform stream, Re 100 (steady wake)",
+   "status": "validated",
+   "bench_case": "sphere_3d.run",
+   "entry": "fluidcraft score sphere_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "sphere",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": true,
+    "tags": [
+     "external flow",
+     "drag coefficient",
+     "wake"
+    ]
+   },
+   "regime": {
+    "Re": [
+     100,
+     100
+    ]
+   },
+   "solver_path": "JAX reference layer, bounded box with BDIM; same discretisation on the 3D CUDA core (channel_cylinder_3d.D3-8)",
+   "geometry": {
+    "program": "sphere3d",
+    "frame": [
+     "diameter",
+     "centre"
+    ],
+    "how": "a [geometry] table in the case spec (a library name or a geometry.py); fluidcraft geometry check runs the gates"
+   },
+   "knobs": [
+    {
+     "name": "Re, d (cells per diameter)",
+     "how": "spec of fluidcraft.cases.flows.sphere_3d",
+     "recorded": "Re 100: d 16, 24, 32"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "drag coefficient C_D at Re 100",
+     "reference": {
+      "range": [
+       1.084,
+       1.1
+      ],
+      "sources": [
+       "Fornberg",
+       "Kim, Kim & Choi",
+       "Mittal",
+       "Johnson & Patel",
+       "Liska & Colonius"
+      ]
+     },
+     "ours": "1.100 to 1.102 after the measured blockage and inlet corrections (extrapolated from d 16, 24, 32: 1.1597, 1.1378, 1.1311, order about 2.4)",
+     "error": 0.002,
+     "grid": "d 16, 24, 32",
+     "scheme": "central",
+     "wall": "wall shift",
+     "judged": true,
+     "note": "at the upper edge of the range (error to the upper end, arithmetic)"
+    }
+   ],
+   "grids": {
+    "unit": "cells per diameter",
+    "quantity": "C_D at Re 100 with wall shift, 6D box before corrections (relative to the 6D extrapolated 1.123)",
+    "ladder": [
+     {
+      "resolution": 16,
+      "value": 1.1597,
+      "error": 0.0327
+     },
+     {
+      "resolution": 24,
+      "value": 1.1378,
+      "error": 0.0132
+     },
+     {
+      "resolution": 32,
+      "value": 1.1311,
+      "error": 0.0072
+     }
+    ],
+    "observed_order": 2.4
+   },
+   "misses": [
+    "C_D at Re 100 needs the blockage and inlet corrections and sits at the upper edge of the range."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "Re 100, d 16 (2.24e6 cells) to t = 25",
+      "path": "JAX reference layer",
+      "hardware": "H200",
+      "cells": 2240000,
+      "steps": 1600,
+      "ms_per_step": 34.5,
+      "wall_s": 55,
+      "kind": "recorded"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      100.0,
+      100.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       100.0,
+       100.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "reference_length": [
+      "case",
+      "body"
+     ],
+     "lateral": [
+      6.0
+     ],
+     "length": [
+      16.0
+     ],
+     "upstream": [
+      4.0
+     ],
+     "walls": [
+      "standard",
+      "shift"
+     ]
+    },
+    "geometry": {
+     "geometry": "sphere",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, bounded box with BDIM; same discretisation on the 3D CUDA core (channel_cylinder_3d.D3-8)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "wall shift"
+     ]
+    },
+    "resolution": {
+     "knob": "d",
+     "recorded": [
+      16,
+      32
+     ],
+     "min_judged": 16
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "sphere-re300-3d",
+   "title": "Fixed sphere in a uniform stream, Re 300 (periodic shedding)",
+   "status": "validated",
+   "bench_case": "sphere_3d.run",
+   "entry": "fluidcraft score sphere_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "sphere",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "external flow",
+     "drag coefficient",
+     "vortex shedding"
+    ]
+   },
+   "regime": {
+    "Re": [
+     300,
+     300
+    ]
+   },
+   "solver_path": "JAX reference layer, bounded box with BDIM; same discretisation on the 3D CUDA core (channel_cylinder_3d.D3-8)",
+   "geometry": {
+    "program": "sphere3d",
+    "frame": [
+     "diameter",
+     "centre"
+    ],
+    "how": "a [geometry] table in the case spec (a library name or a geometry.py); fluidcraft geometry check runs the gates"
+   },
+   "knobs": [
+    {
+     "name": "Re, d (cells per diameter)",
+     "how": "spec of fluidcraft.cases.flows.sphere_3d",
+     "recorded": "Re 300: d 16, 24"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "C_D, C_L, St at Re 300",
+     "reference": {
+      "value": "published ranges",
+      "sources": [
+       "Johnson & Patel",
+       "Kim, Kim & Choi",
+       "Mittal"
+      ]
+     },
+     "ours": "d 24 after corrections: C_D +3%, C_L inside, St -2%",
+     "error": 0.03,
+     "grid": "d 16, 24",
+     "scheme": "central",
+     "wall": "wall shift",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "Two grids only (d 16, 24); order not determined.",
+    "C_D 3% high and St 2% low at d 24 after the corrections."
+   ],
+   "cost": {
+    "runs": []
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      300.0,
+      300.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       300.0,
+       300.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "reference_length": [
+      "case",
+      "body"
+     ],
+     "lateral": [
+      6.0
+     ],
+     "length": [
+      16.0
+     ],
+     "upstream": [
+      4.0
+     ],
+     "walls": [
+      "standard",
+      "shift"
+     ]
+    },
+    "geometry": {
+     "geometry": "sphere",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, bounded box with BDIM; same discretisation on the 3D CUDA core (channel_cylinder_3d.D3-8)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "wall shift"
+     ]
+    },
+    "resolution": {
+     "knob": "d",
+     "recorded": [
+      16,
+      32
+     ],
+     "min_judged": 16
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "schaefer-turek-3d-1z",
+   "title": "Cylinder in a 3D channel, Schaefer & Turek 3D-1Z (Re 20, steady)",
+   "status": "validated",
+   "bench_case": "schaefer_turek_3d_1z.run",
+   "entry": "fluidcraft score schaefer_turek_3d_1z.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": true,
+    "tags": [
+     "channel",
+     "steady",
+     "benchmark interval"
+    ]
+   },
+   "regime": {
+    "Re": [
+     20,
+     20
+    ]
+   },
+   "solver_path": "JAX reference layer (schaefer_turek_3d_1z.run); same case on the 3D CUDA core (channel_cylinder_3d.D3-5)",
+   "knobs": [
+    {
+     "name": "D/h, wall shift",
+     "how": "spec of fluidcraft.cases.flows.schaefer_turek_3d_1z",
+     "recorded": "D/h 20, 30.2, 40; standard BDIM and wall shift"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "c_D, c_L, pressure difference",
+     "reference": {
+      "value": "John 2002 high-accuracy reference values; 1996 benchmark interval",
+      "sources": [
+       "Schaefer & Turek 1996",
+       "John 2002"
+      ]
+     },
+     "ours": "with wall shift, finest grid: c_D +0.21%, c_L +1.3%, pressure difference -0.26% against John 2002; all three inside the 1996 interval on all three grids",
+     "error": 0.0021,
+     "grid": "D/h 20, 30.2, 40",
+     "scheme": "central",
+     "wall": "wall shift",
+     "judged": true
+    },
+    {
+     "quantity": "c_D with standard BDIM",
+     "reference": {
+      "value": "John 2002",
+      "sources": [
+       "John 2002"
+      ]
+     },
+     "ours": "-1.64% at D/h 40",
+     "error": -0.0164,
+     "grid": "D/h 40",
+     "scheme": "central",
+     "wall": "standard BDIM",
+     "judged": true
+    }
+   ],
+   "grids": {
+    "unit": "D/h",
+    "quantity": "c_D with wall shift against John 2002",
+    "ladder": [
+     {
+      "resolution": 20,
+      "error": 0.0068
+     },
+     {
+      "resolution": 30.2,
+      "error": 0.0014
+     },
+     {
+      "resolution": 40,
+      "error": 0.0021
+     }
+    ],
+    "observed_order": null
+   },
+   "misses": [
+    "The 1% c_D target needs the wall shift; standard BDIM is -1.64% at D/h 40 (first order from below).",
+    "With the wall shift c_D and c_L are not monotone over the three grids: no order, no extrapolation.",
+    "c_L is sensitive to the sub-cell position of the cylinder axis (4% to 8%).",
+    "One Reynolds number, steady flow."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "D/h 40 (3.77e7 stored cells) to steady",
+      "path": "JAX reference layer",
+      "hardware": "H200",
+      "cells": 37750000,
+      "steps": 7680,
+      "ms_per_step": 412.6,
+      "wall_s": 3169,
+      "kind": "recorded"
+     },
+     {
+      "label": "D/h 40, one step",
+      "path": "3D CUDA core, fp32 V-cycle with fp64 retry",
+      "hardware": "H200",
+      "cells": 37700000,
+      "ms_per_step": 87.45,
+      "ns_per_cell_step": 2.32,
+      "kind": "recorded",
+      "note": "ns per cell-step is arithmetic"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": [
+     {
+      "name": "divergence",
+      "path": "rows[*].max_div",
+      "max": 1e-06,
+      "why": "largest post-projection divergence on fluid cells; the case's own threshold"
+     }
+    ]
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      20,
+      20
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer (schaefer_turek_3d_1z.run); same case on the 3D CUDA core (channel_cylinder_3d.D3-5)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "standard BDIM",
+      "wall shift"
+     ]
+    },
+    "resolution": null,
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "schaefer-turek-3d-3z",
+   "title": "Cylinder in a 3D channel with time-dependent inflow, Schaefer & Turek 3D-3Z",
+   "status": "validated",
+   "bench_case": "schaefer_turek_3d_3z.run",
+   "entry": "fluidcraft score schaefer_turek_3d_3z.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "channel",
+     "pulsatile inflow",
+     "time-dependent"
+    ]
+   },
+   "regime": {
+    "Re": [
+     0,
+     100
+    ]
+   },
+   "solver_path": "JAX reference layer, bounded channel with BDIM",
+   "knobs": [
+    {
+     "name": "D/h, wall shift",
+     "how": "spec of fluidcraft.cases.flows.schaefer_turek_3d_3z",
+     "recorded": "D/h 20, 30.2"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "c_Dmax, c_Lmax, c_Lmin over 0 to 8 s",
+     "reference": {
+      "value": "FeatFlow L4 published values; 1996 interval",
+      "sources": [
+       "Schaefer & Turek 1996",
+       "Bayraktar, Mierka & Turek 2012 (FeatFlow, OpenFOAM, CFX)"
+      ]
+     },
+     "ours": "with wall shift at D/h 30.2: c_Dmax -0.38%, c_Lmax +0.82%, c_Lmin amplitude -0.73% against FeatFlow L4",
+     "error": -0.0073,
+     "grid": "D/h 20, 30.2",
+     "scheme": "central",
+     "wall": "wall shift",
+     "judged": true
+    }
+   ],
+   "grids": {
+    "unit": "D/h",
+    "quantity": "c_Lmin amplitude with wall shift against FeatFlow L4",
+    "ladder": [
+     {
+      "resolution": 20,
+      "error": 0.161
+     },
+     {
+      "resolution": 30.2,
+      "error": -0.0073
+     }
+    ],
+    "observed_order": null
+   },
+   "misses": [
+    "Two grids only.",
+    "At D/h 20 the lift minimum is 16% too deep.",
+    "Standard BDIM at D/h 30.2: c_Dmax -1.57%, c_Lmin +9.4%.",
+    "With the wall shift the pressure difference at 8 s is 0.0006 outside the 1996 interval."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "D/h 30.2 (1.258e7 stored cells), 0 to 8 s",
+      "path": "JAX reference layer",
+      "hardware": "H200",
+      "cells": 12580000,
+      "steps": 21776,
+      "ms_per_step": 230.1,
+      "ns_per_cell_step": 18.3,
+      "kind": "recorded"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": [
+     {
+      "name": "divergence",
+      "path": "rows[*].max_div",
+      "max": 1e-06,
+      "why": "largest post-projection divergence on fluid cells; the case's own threshold"
+     }
+    ]
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      0,
+      100
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, bounded channel with BDIM"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "central"
+     ],
+     "wall": [
+      "wall shift"
+     ]
+    },
+    "resolution": null,
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "cylinder-re3900-3d",
+   "title": "Fixed circular cylinder at Re 3900 with a periodic span of pi D (turbulent wake, no turbulence model)",
+   "status": "validated",
+   "bench_case": "cylinder_re3900_3d.run",
+   "entry": "fluidcraft score cylinder_re3900_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "external flow",
+     "drag coefficient",
+     "vortex shedding",
+     "turbulent wake",
+     "periodic span"
+    ]
+   },
+   "regime": {
+    "Re": [
+     3900,
+     3900
+    ]
+   },
+   "solver_path": "3D CUDA core, uniform grid with BDIM, periodic span and sides, QUICK, no turbulence model",
+   "knobs": [
+    {
+     "name": "re, nz, conv, span, t, setup",
+     "how": "case.toml [knobs] (fluidcraft info cylinder-re3900-3d); the spec strings of python -m fluidcraft.cases.flows.cylinder_re3900_3d also remain",
+     "recorded": "Re 3900, span pi D, QUICK, t = 300 on nz 96 and 128 (D/h 30.6 and 40.7)"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "mean C_D, St, -C_pb and recirculation length L_r over [50, 300]",
+     "reference": {
+      "value": "published ranges: C_D 0.99 to 1.04, St 0.208 to 0.215, -C_pb 0.88 to 0.94, L_r 1.18 to 1.67",
+      "sources": [
+       "Kravchenko & Moin 2000",
+       "Parnaudeau, Carlier, Heitz & Lamballais 2008",
+       "experiments as tabulated by both"
+      ]
+     },
+     "ours": "nz 128 (D/h 40.7): C_D 1.080 (+3.9%), St 0.2190 (+1.9%), -C_pb 0.900 (inside), L_r 1.78 (+6.7%); nz 96 (D/h 30.6): C_D 1.013 (inside), St 0.2262 (+5.2%), -C_pb 0.802 (-8.9%), L_r 2.19 (+31%)",
+     "error": 0.067,
+     "grid": "nz 96, 128",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": true,
+     "note": "deviations from the nearer end of each published range; Parnaudeau et al. give a statistical uncertainty of about 12% for L_r averaged over 52 periods"
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "L_r at nz 128 is 1.78 D, about 7% above the largest published value (1.67); C_D is 3.9% and St 1.9% above their ranges. No grid lies within 1% of every range, so the design recommends the most accurate grid, nz 128.",
+    "The central scheme diverges at nz 128 (not finite at t about 8); at nz 96 it runs but gives L_r 1.05 and C_D 1.12. QUICK is needed.",
+    "Two grids; between them C_D changed by +6.7% and L_r by -19%, so no order of convergence.",
+    "On the CUDA core nz must be a multiple of 32 whose multigrid coarsens evenly (96, 128, 192, 256); 160 fails."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "nz 96 (39,198,720 cells) to t = 300",
+      "path": "3D CUDA core, set-up on the CPU",
+      "hardware": "H200",
+      "cells": 39198720,
+      "steps": 36952,
+      "ms_per_step": 79.7,
+      "wall_s": 3526,
+      "kind": "recorded"
+     },
+     {
+      "label": "nz 128 (88,391,680 cells) to t = 300",
+      "path": "3D CUDA core, set-up on the CPU",
+      "hardware": "H200",
+      "cells": 88391680,
+      "steps": 48954,
+      "ms_per_step": 230.8,
+      "wall_s": 17695,
+      "kind": "recorded"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      3900.0,
+      3900.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       3900.0,
+       3900.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "span": [
+      3.141592653589793
+     ]
+    },
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core, uniform grid with BDIM, periodic span and sides, QUICK, no turbulence model"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "nz",
+     "recorded": [
+      96,
+      128
+     ],
+     "min_judged": 96
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "naca0012-2d",
+   "title": "NACA 0012 at Re 1000 and 10 degrees on static nested grids (unsteady)",
+   "status": "validated",
+   "bench_case": "naca0012_2d.run",
+   "entry": "fluidcraft score naca0012_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "airfoil",
+    "family": "streamlined",
+    "body": "fixed",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "external flow",
+     "nested grids",
+     "airfoil"
+    ]
+   },
+   "regime": {
+    "Re": [
+     1000,
+     1000
+    ]
+   },
+   "solver_path": "JAX reference layer, static nested grids, QUICK",
+   "geometry": {
+    "program": "naca4_2d",
+    "frame": [
+     "chord",
+     "thickness",
+     "te",
+     "alpha_deg",
+     "pivot",
+     "pivot_chord",
+     "outline",
+     "far"
+    ],
+    "how": "a [geometry] table in the case spec (a library name or a geometry.py); fluidcraft geometry check runs the gates"
+   },
+   "knobs": [
+    {
+     "name": "re, n, te, conv, shift, tol, t_end",
+     "how": "case.toml [knobs] (fluidcraft info naca0012-2d)",
+     "recorded": "Re 1000 on c/90, c/180"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "mean C_l, C_d and shedding frequency on [60, 100]",
+     "reference": {
+      "value": "our OpenFOAM run in the same box (medium grid)",
+      "sources": [
+       "our OpenFOAM run",
+       "Kurtulus",
+       "Mittal & Tezduyar 1994"
+      ]
+     },
+     "ours": "c/180: C_l 0.42079, C_d 0.16576, f 0.8730; C_l +1.05%, C_d +0.26%, f +0.51% against our OpenFOAM",
+     "error": 0.0105,
+     "grid": "c/90, c/180",
+     "scheme": "quick",
+     "wall": "BDIM with the wall shift",
+     "judged": true,
+     "note": "judged against our OpenFOAM run in the same box (a classic solver); Kurtulus and Mittal & Tezduyar 1994 are the published values"
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "Two grids; C_l changed +1.78% between them.",
+    "The central scheme diverges on these nested grids (QUICK is needed)."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "c/90 (147,016 composite cells) to t = 100",
+      "path": "JAX reference layer, nested grids",
+      "hardware": "H200",
+      "cells": 147016,
+      "steps": 45000,
+      "ms_per_step": 33.9,
+      "wall_s": 1530,
+      "kind": "recorded"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      1000.0,
+      1000.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       1000.0,
+       1000.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "te": [
+      "sharp",
+      "blunt"
+     ],
+     "shift": [
+      true
+     ],
+     "tol": [
+      1e-10
+     ]
+    },
+    "geometry": {
+     "geometry": "airfoil",
+     "family": "streamlined",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, static nested grids, QUICK"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "BDIM with the wall shift"
+     ]
+    },
+    "resolution": {
+     "knob": "n",
+     "recorded": [
+      90,
+      180
+     ],
+     "min_judged": 90
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "settling-sphere-3d",
+   "title": "A sphere settling freely in fluid at rest (Uhlmann & Dusek case A)",
+   "status": "validated",
+   "bench_case": null,
+   "entry": "python -m fluidcraft.cases.bodies.settling_sphere_3d run --dh 24 --out <dir>",
+   "quick": false,
+   "physics": {
+    "dim": 3,
+    "geometry": "sphere",
+    "family": "bluff-body",
+    "body": "free",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "free rigid body",
+     "strong coupling",
+     "settling"
+    ]
+   },
+   "regime": {
+    "Re": [
+     100,
+     300
+    ]
+   },
+   "solver_path": "3D CUDA core with a rigid body (Rigid3D)",
+   "knobs": [
+    {
+     "name": "D/h, density ratio s",
+     "how": "--dh, --s of python -m fluidcraft.cases.bodies.settling_sphere_3d",
+     "recorded": "D/h 12, 18, 24; s = 1.5"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "terminal settling velocity |u_pV|",
+     "reference": {
+      "range": [
+       1.2182,
+       1.292
+      ],
+      "sources": [
+       "Uhlmann & Dusek 2014 (spectral element and immersed boundary)",
+       "Rettinger & Ruede 2017 (lattice Boltzmann)"
+      ]
+     },
+     "ours": "1.2635 at D/h 24 (-1.67% against the spectral value 1.285); observed order 1.99; Richardson 1.2816 (-0.26%); GCI 1.8%",
+     "error": -0.0167,
+     "grid": "D/h 12, 18, 24",
+     "scheme": null,
+     "wall": "standard BDIM",
+     "judged": true
+    }
+   ],
+   "grids": {
+    "unit": "D/h",
+    "quantity": "settling velocity against the spectral value",
+    "ladder": [
+     {
+      "resolution": 24,
+      "value": 1.2635,
+      "error": -0.0167
+     }
+    ],
+    "observed_order": 1.99
+   },
+   "misses": [
+    "A light sphere (s = 0.05) diverges on coarse grids.",
+    "D/h 12: spread over [50, 60] 0.57% (above 0.2%).",
+    "No quick mode."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "settling sphere, 2.12e7 cells, one step",
+      "path": "3D CUDA core with Rigid3D, fp32 V-cycle with fp64 retry",
+      "hardware": "H200",
+      "cells": 21200000,
+      "ms_per_step": 455.9,
+      "ns_per_cell_step": 21.5,
+      "kind": "recorded",
+      "note": "ns per cell-step is arithmetic"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      100,
+      300
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "sphere",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core with a rigid body (Rigid3D)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": null,
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "cavity-natural-convection-2d",
+   "title": "Differentially heated square cavity, Ra 1e3 to 1e6 (Boussinesq)",
+   "status": "validated",
+   "bench_case": "cavity_natural_convection_2d.run",
+   "entry": "fluidcraft score cavity_natural_convection_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "cavity",
+    "family": "enclosure",
+    "body": "none",
+    "heat": "buoyancy",
+    "steady": true,
+    "tags": [
+     "natural convection",
+     "Nusselt number",
+     "Boussinesq"
+    ]
+   },
+   "regime": {
+    "Re": null,
+    "Ra": [
+     1000.0,
+     1000000.0
+    ],
+    "Pr": [
+     0.71,
+     0.71
+    ]
+   },
+   "solver_path": "JAX reference layer, buoyancy (domain walls or immersed walls)",
+   "knobs": [
+    {
+     "name": "ra, pr, walls, n, conv",
+     "how": "case.toml [knobs] (fluidcraft info cavity-natural-convection-2d); --ra, --walls, --grids of python -m fluidcraft.cases.heat.cavity_natural_convection_2d also remain",
+     "recorded": "Ra 1e6 on 128, 256, 512; Ra 1e3 to 1e5 on three grids each"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "Nu_0, Nu_max, u_max, w_max at Ra 1e6",
+     "reference": {
+      "value": "range of three sources",
+      "sources": [
+       "de Vahl Davis 1983",
+       "Hortmann, Peric & Scheuerer 1990",
+       "Le Quere 1991"
+      ]
+     },
+     "ours": "Nu_max 17.566 inside 17.536 to 17.925; the other three outside by less than 1% (largest +0.043%, Nu_0); immersed walls the same",
+     "error": 0.00043,
+     "grid": "128, 256, 512",
+     "scheme": null,
+     "wall": "domain walls; immersed walls",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "Three of four quantities at Ra 1e6 lie outside the sources' range, each by less than 1%.",
+    "Ra 1e3 to 1e5 have fewer than three sources: reported only."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "2D, 32^2 to 512^2, one step",
+      "path": "JAX reference layer",
+      "hardware": "H200",
+      "ms_per_step": 2.0,
+      "kind": "recorded",
+      "note": "0.93 to 2.0 ms per step; 65 to 280 s to steady on the finest judged grids"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Ra": [
+      1000.0,
+      1000000.0
+     ],
+     "Pr": [
+      0.71,
+      0.71
+     ]
+    },
+    "regime_by_knob": {
+     "ra": {
+      "Ra": [
+       1000.0,
+       1000000.0
+      ]
+     },
+     "pr": {
+      "Pr": [
+       0.71,
+       0.71
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "walls": [
+      "domain",
+      "immersed"
+     ]
+    },
+    "geometry": {
+     "geometry": "cavity",
+     "family": "enclosure",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, buoyancy (domain walls or immersed walls)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [],
+     "wall": [
+      "domain walls",
+      "immersed walls"
+     ]
+    },
+    "resolution": {
+     "knob": "n",
+     "recorded": [
+      32,
+      512
+     ],
+     "min_judged": 32
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "lid-driven-cavity-2d",
+   "title": "Lid-driven square cavity, Re 100 to 2500 (steady)",
+   "status": "validated",
+   "bench_case": "lid_driven_cavity_2d.run",
+   "entry": "fluidcraft score lid_driven_cavity_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "cavity",
+    "family": "enclosure",
+    "body": "none",
+    "heat": "none",
+    "steady": true,
+    "tags": [
+     "internal flow",
+     "lid-driven",
+     "primary vortex"
+    ]
+   },
+   "regime": {
+    "Re": [
+     100,
+     2500
+    ]
+   },
+   "solver_path": "JAX reference layer, bounded grid (the four walls as grid sides, moving lid), QUICK",
+   "knobs": [
+    {
+     "name": "re, n, conv, t",
+     "how": "case.toml [knobs] (fluidcraft info lid-driven-cavity-2d); the spec strings of python -m fluidcraft.cases.flows.lid_driven_cavity_2d also remain",
+     "recorded": "Re 100, 400, 1000, 2500 on N 128, 256, 512"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "centreline velocity extrema u_min, v_max, v_min at Re 100 and 1000",
+     "reference": {
+      "value": "spectral values (Chebyshev collocation, N = 160), mirrored onto a lid moving in +x",
+      "sources": [
+       "Botella & Peyret 1998"
+      ]
+     },
+     "ours": "N 512: within 0.006% (Re 100) and 0.064% (Re 1000); N 128: within 0.10% and 0.93%",
+     "error": 0.00064,
+     "grid": "N 128, 256, 512",
+     "scheme": "quick",
+     "wall": "domain walls",
+     "judged": true
+    },
+    {
+     "quantity": "primary vortex stream function and vorticity at Re 2500",
+     "reference": {
+      "value": "Richardson-extrapolated values (601^2 and finer, second-order central)",
+      "sources": [
+       "Erturk, Corke & Gokcol 2005"
+      ]
+     },
+     "ours": "N 512: psi 0.15% and omega 0.14% from the extrapolated values; N 256: 0.52% and 0.46%",
+     "error": 0.0015,
+     "grid": "N 128, 256, 512",
+     "scheme": "quick",
+     "wall": "domain walls",
+     "judged": true
+    },
+    {
+     "quantity": "primary vortex and centreline profiles at Re 100, 400, 1000",
+     "reference": {
+      "value": "multigrid stream function-vorticity, 129^2",
+      "sources": [
+       "Ghia, Ghia & Shin 1982"
+      ]
+     },
+     "ours": "N 512: primary psi and omega within 0.09% (Re 100), 0.05% (Re 400), 0.83% (Re 1000); largest profile difference 0.006 (u) and 0.018 (v), the size of Ghia's own distance from the spectral values",
+     "error": 0.0083,
+     "grid": "N 128, 256, 512",
+     "scheme": "quick",
+     "wall": "domain walls",
+     "judged": false,
+     "note": "Ghia's values differ from the spectral reference by up to 2% at Re 1000: reported, not judged"
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "Times recorded on an A40 only.",
+    "Lid vorticity next to the corners converges slowly; reported, not judged."
+   ],
+   "cost": {
+    "runs": []
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      100.0,
+      2500.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       100.0,
+       2500.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {},
+    "geometry": {
+     "geometry": "cavity",
+     "family": "enclosure",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, bounded grid (the four walls as grid sides, moving lid), QUICK"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "domain walls"
+     ]
+    },
+    "resolution": {
+     "knob": "n",
+     "recorded": [
+      128,
+      512
+     ],
+     "min_judged": 128
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "cube-natural-convection-3d",
+   "title": "Differentially heated cube, Ra 1e4 to 1e6, flow and temperature on the 3D core",
+   "status": "validated",
+   "bench_case": "cube_natural_convection_3d.run",
+   "entry": "fluidcraft score cube_natural_convection_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "cavity",
+    "family": "enclosure",
+    "body": "none",
+    "heat": "buoyancy",
+    "steady": true,
+    "tags": [
+     "natural convection",
+     "Nusselt number",
+     "Boussinesq"
+    ]
+   },
+   "regime": {
+    "Re": null,
+    "Ra": [
+     10000.0,
+     1000000.0
+    ]
+   },
+   "solver_path": "3D CUDA core with Heat3D and buoyancy",
+   "knobs": [
+    {
+     "name": "Ra, grids",
+     "how": "environment FLUIDCRAFT_CUBE_RUNS",
+     "recorded": "28, 60, 124 (and 252) cells per side"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "mean Nusselt number on the hot wall",
+     "reference": {
+      "value": "Wakashima & Saitoh 2004, Table 2 (fourth-order extrapolated values); our OpenFOAM run",
+      "sources": [
+       "Wakashima & Saitoh 2004",
+       "our OpenFOAM run"
+      ]
+     },
+     "ours": "2.05512 / 4.33706 / 8.64066 at Ra 1e4 / 1e5 / 1e6 (three-grid extrapolation): -0.35% / -0.67% / -0.65% against Wakashima & Saitoh; +0.01% against our OpenFOAM; observed order 1.9 to 2.2",
+     "error": -0.0067,
+     "grid": "three grids, 28 to 124 (252) per side",
+     "scheme": "quick",
+     "wall": "domain walls",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [],
+   "cost": {
+    "runs": [
+     {
+      "label": "seven runs up to 124^3",
+      "path": "3D CUDA core with Heat3D",
+      "hardware": "H200",
+      "gpu_hours": 0.2008,
+      "kind": "recorded"
+     },
+     {
+      "label": "three runs at 252^3",
+      "path": "3D CUDA core with Heat3D",
+      "hardware": "H200",
+      "gpu_hours": 1.375,
+      "kind": "recorded",
+      "note": "2.3 to 6.3 ms per step up to 128^3 stored, 17 to 25 ms at 256^3"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Ra": [
+      10000.0,
+      1000000.0
+     ]
+    },
+    "regime_by_knob": {
+     "runs": {
+      "Ra": [
+       10000.0,
+       1000000.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "tmax": [
+      400.0
+     ],
+     "init": [
+      null
+     ]
+    },
+    "geometry": {
+     "geometry": "cavity",
+     "family": "enclosure",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core with Heat3D and buoyancy"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "domain walls"
+     ]
+    },
+    "resolution": {
+     "knob": "runs",
+     "recorded": [
+      28,
+      252
+     ],
+     "min_judged": 28
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "heated-cylinder-2d",
+   "title": "Isothermal heated cylinder in cross-flow, Re 10 to 40, Pr 0.7",
+   "status": "validated",
+   "bench_case": "heated_cylinder_2d.run",
+   "entry": "fluidcraft score heated_cylinder_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "cylinder",
+    "family": "bluff-body",
+    "body": "fixed",
+    "heat": "forced",
+    "steady": true,
+    "tags": [
+     "forced convection",
+     "Nusselt number"
+    ]
+   },
+   "regime": {
+    "Re": [
+     10,
+     40
+    ],
+    "Pr": [
+     0.7,
+     10
+    ]
+   },
+   "solver_path": "JAX reference layer, bounded box with BDIM and temperature",
+   "knobs": [
+    {
+     "name": "re, pr, wall, d, lu, ld, height, shift, conv",
+     "how": "case.toml [knobs] (fluidcraft info heated-cylinder-2d); the spec strings of python -m fluidcraft.cases.heat.heated_cylinder_2d also remain",
+     "recorded": "D/h 16, 24, 32 at Pr 0.7 (Re 10, 20, 40); D/h 16 to 48 at Pr 1 to 10 (Re 20, 40); 61 D x 61 D domain"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "mean Nusselt number",
+     "reference": {
+      "range": "1.8101 to 1.8673 (Re 10), 2.4087 to 2.5400 (Re 20), 3.2000 to 3.4800 (Re 40)",
+      "sources": [
+       "Bharti, Chhabra & Eswaran 2007 (Table 3)",
+       "Lange, Durst & Breuer 1998",
+       "Dennis; Badr; Soares (as tabulated by Bharti, Chhabra & Eswaran 2007)"
+      ]
+     },
+     "ours": "1.848, 2.441, 3.244 at D/h 32 on the 61 D x 61 D domain; all three grids inside",
+     "error": 0.0,
+     "grid": "three grids to D/h 32",
+     "scheme": null,
+     "wall": "standard BDIM",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "On a smaller 37.5 D x 22 D domain Nu is 1.2% to 1.6% higher; Re 10 then lies 0.54% above the range."
+   ],
+   "cost": {
+    "runs": []
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      10.0,
+      40.0
+     ],
+     "Pr": [
+      0.7,
+      10.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       10.0,
+       40.0
+      ]
+     },
+     "pr": {
+      "Pr": [
+       0.7,
+       10.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "wall": [
+      "isothermal"
+     ],
+     "lu": [
+      30.5
+     ],
+     "ld": [
+      30.5
+     ],
+     "height": [
+      61.0
+     ],
+     "shift": [
+      true
+     ]
+    },
+    "geometry": {
+     "geometry": "cylinder",
+     "family": "bluff-body",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, bounded box with BDIM and temperature"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "d",
+     "recorded": [
+      16,
+      48
+     ],
+     "min_judged": 16
+    },
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "backward-step-conjugate-2d",
+   "title": "Backward-facing step with a heat-conducting slab, Re 800 (conjugate heat transfer)",
+   "status": "validated",
+   "bench_case": null,
+   "entry": "python -m fluidcraft.cases.heat.backward_step_conjugate_2d --out-dir <dir> --stage flow --grids 32 64 96",
+   "quick": false,
+   "physics": {
+    "dim": 2,
+    "geometry": "step",
+    "family": "internal",
+    "body": "fixed",
+    "heat": "conjugate",
+    "steady": true,
+    "tags": [
+     "separated flow",
+     "conjugate heat transfer",
+     "reattachment"
+    ]
+   },
+   "regime": {
+    "Re": [
+     800,
+     800
+    ],
+    "Pr": [
+     0.71,
+     0.71
+    ]
+   },
+   "solver_path": "JAX reference layer, bounded channel with BDIM and a conjugate temperature field",
+   "knobs": [
+    {
+     "name": "grids, Re, conductivity ratios",
+     "how": "--grids, --re, --ratios of python -m fluidcraft.cases.heat.backward_step_conjugate_2d",
+     "recorded": "32, 64, 96 cells per channel height"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "separation and reattachment lengths x1, x2, x3",
+     "reference": {
+      "value": "range of independent computations, x1/h 12.10 to 12.20, x2/h 9.63 to 9.72, x3/h 20.94 to 20.98 (as tabulated in Ramsak 2015, Table 2)",
+      "sources": [
+       "Gartling",
+       "Gresho et al.",
+       "Grigoriev & Dargush",
+       "Ramsak 2015"
+      ]
+     },
+     "ours": "96 cells: x1 inside, x2 0.91% below, x3 0.18% above the range",
+     "error": -0.0091,
+     "grid": "32, 64, 96",
+     "scheme": null,
+     "wall": "standard BDIM",
+     "judged": true
+    },
+    {
+     "quantity": "mean Nusselt number along the interface (conjugate part)",
+     "reference": {
+      "value": "tables of Ramsak 2015",
+      "sources": [
+       "Ramsak 2015"
+      ]
+     },
+     "ours": "within 0.11%; maximum Nu 0.6% to 0.9%; local Nu up to 2.5%",
+     "error": 0.0011,
+     "grid": "96",
+     "scheme": null,
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "no three independent sources for these parameters: reported, not judged"
+    }
+   ],
+   "grids": {
+    "unit": "cells per channel height",
+    "quantity": "upper-wall separation x2/h against the lower end of the range 9.63",
+    "ladder": [
+     {
+      "resolution": 32,
+      "value": 8.844,
+      "error": -0.0816
+     },
+     {
+      "resolution": 64,
+      "value": 9.418,
+      "error": -0.022
+     },
+     {
+      "resolution": 96,
+      "value": 9.542,
+      "error": -0.0091
+     }
+    ],
+    "observed_order": 1.74
+   },
+   "misses": [
+    "x2 0.91% below and x3 0.18% above the range on the finest grid.",
+    "Conjugate part reported only.",
+    "No quick mode."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "one step, 32 to 96 cells per height",
+      "path": "JAX reference layer",
+      "hardware": "H200",
+      "ms_per_step": 1.5,
+      "kind": "recorded",
+      "note": "1.2 to 1.5 ms per step"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      800,
+      800
+     ],
+     "Pr": [
+      0.71,
+      0.71
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "step",
+     "family": "internal",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, bounded channel with BDIM and a conjugate temperature field"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": null,
+    "status": "validated",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "coldplate-hotspot-3d",
+   "title": "Copper cold plate with four channels and a hot spot, Re 500 (steady conjugate heat transfer)",
+   "status": "report-only",
+   "bench_case": "coldplate_hotspot_3d.run",
+   "entry": "fluidcraft score coldplate_hotspot_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "coldplate",
+    "family": "internal",
+    "body": "fixed",
+    "heat": "conjugate",
+    "steady": true,
+    "tags": [
+     "electronics cooling",
+     "conjugate heat transfer",
+     "channels"
+    ]
+   },
+   "regime": {
+    "Re": [
+     500,
+     500
+    ]
+   },
+   "solver_path": "3D CUDA core with Heat3D (conjugate)",
+   "knobs": [
+    {
+     "name": "grids, Re",
+     "how": "environment FLUIDCRAFT_COLDPLATE_GRIDS, FLUIDCRAFT_COLDPLATE_RE",
+     "recorded": "8, 16, 32 cells per channel"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "base maximum, hot-spot mean, base mean temperature rise; pressure drop",
+     "reference": {
+      "value": "our OpenFOAM run, finest level",
+      "sources": [
+       "our OpenFOAM run"
+      ]
+     },
+     "ours": "32 cells per channel: +0.57%, +0.57%, +0.56% (temperatures), +2.2% (pressure drop); against the OpenFOAM Richardson value +1.9% to +2.8% and +1.6%; energy balance -0.012%",
+     "error": 0.0057,
+     "grid": "8, 16, 32 cells per channel (3.46e7 cells)",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "one comparison party: reported, not judged"
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "The three grids are not in the asymptotic range for the base temperature: no order, no GCI.",
+    "Constant properties."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "32 cells per channel (3.46e7 cells) to steady",
+      "path": "3D CUDA core with Heat3D",
+      "hardware": "H200",
+      "cells": 34600000,
+      "wall_s": 7200,
+      "kind": "recorded",
+      "note": "about 2 h; flow 14 min"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      500.0,
+      500.0
+     ]
+    },
+    "regime_by_knob": {
+     "re": {
+      "Re": [
+       500.0,
+       500.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "init": [
+      null
+     ]
+    },
+    "geometry": {
+     "geometry": "coldplate",
+     "family": "internal",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core with Heat3D (conjugate)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "grids",
+     "recorded": [
+      8,
+      32
+     ],
+     "min_judged": 8
+    },
+    "status": "report-only",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "chip-micropillars-3d",
+   "title": "Water through staggered silicon micropillars on a heated die (showcase; geometry modelled on a published structure with our own parameters)",
+   "status": "showcase",
+   "bench_case": "chip_micropillars_3d.run",
+   "entry": "fluidcraft score chip_micropillars_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "micropillars",
+    "family": "internal",
+    "body": "fixed",
+    "heat": "conjugate",
+    "steady": false,
+    "tags": [
+     "electronics cooling",
+     "conjugate heat transfer",
+     "vortex shedding",
+     "unsteady"
+    ]
+   },
+   "regime": {
+    "Re": [
+     1128,
+     1128
+    ]
+   },
+   "solver_path": "3D CUDA core with Heat3D (flow and temperature stepped together)",
+   "knobs": [
+    {
+     "name": "grids",
+     "how": "environment FLUIDCRAFT_MICROPILLARS_GRIDS (cells per 6.25 um)",
+     "recorded": "1 (6.25 um), 2 (3.125 um)"
+    },
+    {
+     "name": "rows",
+     "how": "environment FLUIDCRAFT_MICROPILLARS_ROWS",
+     "recorded": "12, 24"
+    },
+    {
+     "name": "flow rate",
+     "how": "environment FLUIDCRAFT_MICROPILLARS_LPM",
+     "recorded": "3.6 LPM for the die"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "injected heat against the exact input",
+     "reference": {
+      "value": "exact heat input",
+      "sources": [
+       "exact"
+      ]
+     },
+     "ours": "1.3e-14 relative (12 rows, 6.25 um)",
+     "error": 1.3e-14,
+     "grid": "6.25 um",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": true
+    },
+    {
+     "quantity": "outlet bulk rise against the energy balance",
+     "reference": {
+      "value": "energy balance",
+      "sources": [
+       "exact"
+      ]
+     },
+     "ours": "0.024% (12 rows), 0.06% (24 rows)",
+     "error": 0.00024,
+     "grid": "6.25 um",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": true
+    },
+    {
+     "quantity": "two grids (6.25 um against 3.125 um): mean pressure drop, base mean rise, base maximum rise",
+     "reference": {
+      "value": "the finer grid",
+      "sources": [
+       "grid-to-grid comparison"
+      ]
+     },
+     "ours": "fine grid 51.15 kPa, 13.82 K, 15.32 K; base grid +7.1%, -2.5%, -0.5%",
+     "error": 0.071,
+     "grid": "6.25 um, 3.125 um",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": true
+    }
+   ],
+   "grids": {
+    "unit": "cells per 6.25 um",
+    "quantity": "mean pressure drop, base grid against fine grid",
+    "ladder": [
+     {
+      "resolution": 1,
+      "value": 54.76,
+      "error": 0.071
+     },
+     {
+      "resolution": 2,
+      "value": 51.15,
+      "error": null
+     }
+    ],
+    "observed_order": null
+   },
+   "misses": [
+    "Pressure drop differs 7.1% between the two grids (5% criterion missed); cause not examined; no third grid.",
+    "Pillar pitch, pillar outline, tip gap and inlet/outlet are our assumptions.",
+    "Near-wall spacing 4 to 5 wall units.",
+    "No comparison with published pillar-array data."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "12 rows, 6.25 um (1024 x 64 x 128 stored)",
+      "path": "3D CUDA core with Heat3D",
+      "hardware": "H200",
+      "cells": 8388608,
+      "ms_per_step": 82,
+      "ns_per_cell_step": 9.8,
+      "gpu_hours": 1.6903,
+      "kind": "recorded",
+      "note": "ns per cell-step is arithmetic"
+     },
+     {
+      "label": "24 rows, 6.25 um (2048 x 64 x 128 stored)",
+      "path": "3D CUDA core with Heat3D",
+      "hardware": "H200",
+      "cells": 16777216,
+      "ms_per_step": 153,
+      "ns_per_cell_step": 9.1,
+      "gpu_hours": 6.34,
+      "kind": "recorded",
+      "note": "ns per cell-step is arithmetic"
+     },
+     {
+      "label": "12 rows, 3.125 um (2048 x 128 x 256 stored)",
+      "path": "3D CUDA core with Heat3D",
+      "hardware": "H200",
+      "cells": 67108864,
+      "ms_per_step": 532,
+      "ns_per_cell_step": 7.9,
+      "gpu_hours": 21.3114,
+      "kind": "recorded",
+      "note": "ns per cell-step is arithmetic"
+     }
+    ],
+    "quick": {
+     "seconds": 373.7,
+     "hardware": "H200",
+     "kind": "recorded",
+     "source": "quick certificate",
+     "note": "wall time of fluidcraft certify --quick (version 2), compilation included; the quick run stops at its 300 s budget"
+    }
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": [
+     {
+      "name": "injected_heat",
+      "path": "runs[*].injected.rel",
+      "max": 1e-12,
+      "why": "heat put into the bottom face against the exact input, relative; recorded 1.3e-14 and 6.6e-15; written by every run, finished or not"
+     },
+     {
+      "name": "conservation",
+      "kind": "relative_difference",
+      "path": "runs[*].final.out_bulk_rise",
+      "against": "runs[*].final.out_balance_rise",
+      "max": 0.005,
+      "why": "time-mean outlet temperature rise against the energy balance; recorded 0.024% to 0.11% on full runs",
+      "absent": "the time means exist only after 2 flow-through times of spin-up and 3 of averaging; a quick run stops at its 300 s budget before that, while the silicon still stores heat, so the outlet rise is not expected to meet the balance yet"
+     }
+    ]
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      1128.0,
+      1128.0
+     ]
+    },
+    "regime_by_knob": {
+     "lpm": {
+      "Re": [
+       1128.0,
+       1128.0
+      ]
+     }
+    },
+    "regime_source": "the recorded values of the case's knobs",
+    "knobs": {
+     "rows": [
+      12,
+      24
+     ]
+    },
+    "geometry": {
+     "geometry": "micropillars",
+     "family": "internal",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core with Heat3D (flow and temperature stepped together)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "grids",
+     "recorded": [
+      1,
+      2
+     ],
+     "min_judged": 1
+    },
+    "status": "showcase",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "eel-3d",
+   "title": "Self-propelled 3D eel (anguilliform swimmer), two gaits, swimmer-following window",
+   "status": "report-only",
+   "bench_case": "eel_3d.run",
+   "entry": "fluidcraft score eel_3d.run",
+   "quick": true,
+   "physics": {
+    "dim": 3,
+    "geometry": "eel",
+    "family": "swimmer",
+    "body": "self-propelled",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "deforming body",
+     "free swimming",
+     "fluid-structure interaction"
+    ]
+   },
+   "regime": {
+    "Re": null
+   },
+   "solver_path": "3D CUDA core, Swim path (anchored to the moving-body step cuda/step3dm)",
+   "knobs": [
+    {
+     "name": "gait, L/h",
+     "how": "environment FLUIDCRAFT_EEL_3D_RUNS",
+     "recorded": "Carling gait and Kern fast gait at L/h 64, 128, 256"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "mean swimming speed (L/T), Carling gait",
+     "reference": {
+      "range": [
+       0.38,
+       0.435
+      ],
+      "sources": [
+       "Kern & Koumoutsakos 2006",
+       "Dorschner et al. 2017"
+      ]
+     },
+     "ours": "0.3015, 0.3599, 0.3826 at L/h 64, 128, 256; observed order 1.36; extrapolated 0.397; GCI 4.7%",
+     "error": null,
+     "grid": "L/h 64, 128, 256",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "swimming speed: reported, not judged; inside the range by 0.003 L/T"
+    },
+    {
+     "quantity": "mean swimming speed (L/T), Kern fast gait",
+     "reference": {
+      "range": [
+       0.45,
+       0.535
+      ],
+      "sources": [
+       "Kern & Koumoutsakos 2006",
+       "Bhalla et al. 2014 (read from a figure)",
+       "Bergmann & Iollo 2016"
+      ]
+     },
+     "ours": "0.3642, 0.4275, 0.4530 at L/h 64, 128, 256; observed order 1.31; extrapolated 0.470; GCI 4.7%",
+     "error": null,
+     "grid": "L/h 64, 128, 256",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "swimming speed: reported, not judged; inside the range by 0.003 L/T"
+    }
+   ],
+   "grids": {
+    "unit": "L/h",
+    "quantity": "Carling gait speed",
+    "ladder": [
+     {
+      "resolution": 64,
+      "value": 0.3015
+     },
+     {
+      "resolution": 128,
+      "value": 0.3599
+     },
+     {
+      "resolution": 256,
+      "value": 0.3826
+     }
+    ],
+    "observed_order": 1.36
+   },
+   "misses": [
+    "Carling gait still rising by 8e-5 per period at 16T.",
+    "Body within 0.8% of the window edge.",
+    "Three grids only; one observed order.",
+    "Margins to the literature ranges are 0.003 L/T."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "L/h 256 (1.34e8 cells)",
+      "path": "3D CUDA core, Swim path, fp32 V-cycle",
+      "hardware": "H200",
+      "cells": 134000000,
+      "ms_per_step": 660,
+      "ns_per_cell_step": 4.9,
+      "kind": "recorded",
+      "note": "0.64 to 0.68 s per step; ns per cell-step is arithmetic"
+     },
+     {
+      "label": "L/h 256, both gaits to 16T",
+      "path": "3D CUDA core, Swim path",
+      "hardware": "H200",
+      "gpu_hours": 7.79,
+      "kind": "recorded"
+     }
+    ],
+    "quick": {
+     "seconds": 8.1,
+     "hardware": "H200",
+     "kind": "recorded",
+     "source": "quick certificate",
+     "note": "wall time of fluidcraft certify --quick (version 2), compilation included"
+    }
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {},
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "eel",
+     "family": "swimmer",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core, Swim path (anchored to the moving-body step cuda/step3dm)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "runs",
+     "recorded": [
+      64,
+      256
+     ],
+     "min_judged": 64
+    },
+    "status": "report-only",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "eel-2d",
+   "title": "Self-propelled 2D eel on a body-following nested grid",
+   "status": "report-only",
+   "bench_case": "eel_2d.run",
+   "entry": "fluidcraft score eel_2d.run",
+   "quick": true,
+   "physics": {
+    "dim": 2,
+    "geometry": "eel",
+    "family": "swimmer",
+    "body": "self-propelled",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "deforming body",
+     "free swimming",
+     "nested grids"
+    ]
+   },
+   "regime": {
+    "Re": null
+   },
+   "solver_path": "JAX reference layer, body-following nested grids; 2D CUDA moving-body step (fast.MovingBody2D, step2d_moving.K3) for the timing",
+   "knobs": [
+    {
+     "name": "near-body spacing, levels",
+     "how": "environment FLUIDCRAFT_EEL_2D_RUNS",
+     "recorded": "near-body 0.005, 0.0025, 0.00125 L"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "mean swimming speed on [8T, 11.5T]",
+     "reference": {
+      "value": "0.543 (Kern), 0.550 (Gazzola)",
+      "sources": [
+       "Kern & Koumoutsakos 2006",
+       "Gazzola et al."
+      ]
+     },
+     "ours": "0.5339 at near-body spacing 0.00125 L (1.7% and 2.9% below); changes 0.22% from 0.0025",
+     "error": -0.017,
+     "grid": "near-body 0.005, 0.0025, 0.00125 L",
+     "scheme": null,
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "swimming speed: reported, not judged"
+    }
+   ],
+   "grids": {
+    "unit": "L/h near the body",
+    "quantity": "mean swimming speed against Kern 0.543",
+    "ladder": [
+     {
+      "resolution": 200,
+      "value": 0.52375,
+      "error": -0.0355
+     },
+     {
+      "resolution": 400,
+      "value": 0.53276,
+      "error": -0.0189
+     },
+     {
+      "resolution": 800,
+      "value": 0.53392,
+      "error": -0.0167
+     }
+    ],
+    "observed_order": null
+   },
+   "misses": [
+    "Observed order still changing (not in the asymptotic range).",
+    "Box size at near-body 0.00125 not compared."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "near-body 0.00125 L (428,364 composite cells), 36,800 steps",
+      "path": "JAX reference layer, nested grids",
+      "hardware": "H200",
+      "cells": 428364,
+      "steps": 36800,
+      "ms_per_step": 129.1,
+      "wall_s": 4750,
+      "kind": "recorded"
+     },
+     {
+      "label": "uniform 2048 x 768, 9200 steps",
+      "path": "2D CUDA moving-body step",
+      "hardware": "H200",
+      "cells": 1572864,
+      "steps": 9200,
+      "wall_s": 82.73,
+      "kind": "recorded",
+      "note": "41.22 to 82.73 s depending on solver tolerance and influence-function reuse"
+     }
+    ]
+   },
+   "speed": {
+    "statement": "3.3 to 6.6 times the IB-LBM of Zhu et al. 2021 (Scientific Reports), run by us on 12 CPU threads (274 s), against 41.22 to 82.73 s on one H200, for 11.5 swimming periods at the same near-body spacing",
+    "scope": "2D eel, 11.5 swimming periods at the same near-body spacing; ours on the 2D CUDA moving-body step on a uniform 2048 x 768 grid, theirs on nested grids; different methods, hardware and grids"
+   },
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {},
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "eel",
+     "family": "swimmer",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "JAX reference layer, body-following nested grids; 2D CUDA moving-body step (fast.MovingBody2D, step2d_moving.K3) for the timing"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": {
+     "knob": "runs",
+     "recorded": [
+      200,
+      800
+     ],
+     "min_judged": 200
+    },
+    "status": "report-only",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "left-heart-3d",
+   "title": "Left heart with atrium and aorta from MRI, prescribed wall motion, Re 4693 (showcase)",
+   "status": "report-only",
+   "bench_case": null,
+   "entry": "python -m fluidcraft.cases.bodies.left_heart_3d run --data <figshare 24615102 folder> --out <dir> --level G1",
+   "quick": false,
+   "physics": {
+    "dim": 3,
+    "geometry": "ventricle",
+    "family": "cardiovascular",
+    "body": "deforming",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "prescribed wall motion",
+     "internal flow",
+     "valves as switched walls"
+    ]
+   },
+   "regime": {
+    "Re": [
+     4693,
+     4693
+    ]
+   },
+   "solver_path": "3D CUDA core with Deform3D",
+   "knobs": [
+    {
+     "name": "level, cycles, Re",
+     "how": "--level G1|G2, --cycles, --re of python -m fluidcraft.cases.bodies.left_heart_3d run",
+     "recorded": "G1 (5.73e6 cells), G2 (2.202e7 cells); 8 cycles; Re 4693"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "volume compatibility |E| / max(|Q_boundary|, Q_ref)",
+     "reference": {
+      "value": 0,
+      "sources": [
+       "exact (volume conservation)"
+      ]
+     },
+     "ours": "6.9e-17 (G1), 7.5e-17 (G2)",
+     "error": 7.5e-17,
+     "grid": "G1, G2",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": true
+    },
+    {
+     "quantity": "valve peak velocities, VTI, E/A",
+     "reference": {
+      "value": "4D flow MRI and PM-FSI computation",
+      "sources": [
+       "Obermeier et al. 2024"
+      ]
+     },
+     "ours": "G2: mitral peak 0.590 against 0.554 m/s; aortic 1.200 against 1.354 m/s; systolic VTI 17.77 against 22.96 cm; E/A 1.95 against 1.67",
+     "error": null,
+     "grid": "G2",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "one subject, one group, one paper: reported, not judged"
+    },
+    {
+     "quantity": "two grids G1 against G2, six quantities (criterion 5% each)",
+     "reference": {
+      "value": "the finer grid",
+      "sources": [
+       "grid-to-grid comparison"
+      ]
+     },
+     "ours": "four of six within 5%; mitral peak 7.2% and cycle-mean kinetic energy 8.4% missed",
+     "error": 0.084,
+     "grid": "G1, G2",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": true
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "Not DNS; no turbulence model; near-wall layer about one cell.",
+    "Valves are switched walls; prescribed wall motion; no fluid-structure interaction.",
+    "Mitral peak (7.2%) and cycle-mean kinetic energy (8.4%) differ by more than 5% between the two grids; no third grid.",
+    "The CG acceptance gate on G2 was widened from 1e-5 to 1e-4.",
+    "Wall shear stress and pressure drop not reported.",
+    "One small recorded change to the data's geometry (minimum wall between atrium and aortic root)."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "G2 (2.202e7 cells), one cycle 5401 steps",
+      "path": "3D CUDA core with Deform3D, fp64",
+      "hardware": "H200",
+      "cells": 22020000,
+      "steps": 5401,
+      "ms_per_step": 570,
+      "ns_per_cell_step": 25.7,
+      "memory_gb": 88,
+      "kind": "recorded"
+     },
+     {
+      "label": "G2, cycles 1 to 8",
+      "path": "3D CUDA core with Deform3D",
+      "hardware": "H200",
+      "gpu_hours": 7.17,
+      "kind": "arithmetic",
+      "note": "sum of two recorded jobs"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      4693,
+      4693
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "ventricle",
+     "family": "cardiovascular",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core with Deform3D"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": null,
+    "status": "report-only",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  },
+  {
+   "id": "bileaflet-valve-3d",
+   "title": "Bileaflet mechanical heart valve with hinged rigid leaflets in pulsatile flow, Re 7200",
+   "status": "report-only",
+   "bench_case": null,
+   "entry": "python -m fluidcraft.cases.bodies.bileaflet_valve_3d run --level <coarse|medium|fine> --out <dir>",
+   "quick": false,
+   "physics": {
+    "dim": 3,
+    "geometry": "valve",
+    "family": "cardiovascular",
+    "body": "hinged",
+    "heat": "none",
+    "steady": false,
+    "tags": [
+     "hinged rigid bodies",
+     "pulsatile flow",
+     "strong coupling"
+    ]
+   },
+   "regime": {
+    "Re": [
+     7200,
+     7200
+    ]
+   },
+   "solver_path": "3D CUDA core with hinged rigid bodies (Rigid3D)",
+   "knobs": [
+    {
+     "name": "level, cycles",
+     "how": "--level, --cycles of python -m fluidcraft.cases.bodies.bileaflet_valve_3d run",
+     "recorded": "coarse, medium, fine (d/h 63.6); 4 cycles"
+    }
+   ],
+   "validated": [
+    {
+     "quantity": "leaflet opening times",
+     "reference": {
+      "value": "computations and experiment of one group",
+      "sources": [
+       "de Tullio, Cristallo, Balaras & Verzicco 2009"
+      ]
+     },
+     "ours": "fine grid: 13-degree opening at 46.2 ms (0.4 to 0.5 ms from the source); end of opening 70.7, 70.9 ms (inside the source's range)",
+     "error": null,
+     "grid": "coarse, medium, fine",
+     "scheme": "quick",
+     "wall": "standard BDIM",
+     "judged": false,
+     "note": "one group: reported, not judged"
+    }
+   ],
+   "grids": null,
+   "misses": [
+    "The leaflets do not close on the medium and fine grids; on the coarse grid they close 90 to 130 ms late.",
+    "Some geometry parameters assumed from figures.",
+    "No quick mode."
+   ],
+   "cost": {
+    "runs": [
+     {
+      "label": "fine grid, 105,749 steps (4 cycles)",
+      "path": "3D CUDA core with hinged Rigid3D",
+      "hardware": "H200",
+      "steps": 105749,
+      "ms_per_step": 400,
+      "gpu_hours": 11.83,
+      "kind": "arithmetic",
+      "note": "GPU hours are the sum of two recorded jobs"
+     }
+    ]
+   },
+   "speed": null,
+   "certify": {
+    "quick_reference": [],
+    "metrics": []
+   },
+   "envelope": {
+    "regime": {
+     "Re": [
+      7200,
+      7200
+     ]
+    },
+    "regime_by_knob": {},
+    "regime_source": "the entry's recorded regime",
+    "knobs": {},
+    "geometry": {
+     "geometry": "valve",
+     "family": "cardiovascular",
+     "program": null,
+     "params": {}
+    },
+    "composition": [
+     "3D CUDA core with hinged rigid bodies (Rigid3D)"
+    ],
+    "core": "projection",
+    "operators": {
+     "convection": [
+      "quick"
+     ],
+     "wall": [
+      "standard BDIM"
+     ]
+    },
+    "resolution": null,
+    "status": "report-only",
+    "generated": "fluidcraft.harness.envelope.of_entry from the entry's records and the case's KNOBS"
+   }
+  }
+ ]
+}
