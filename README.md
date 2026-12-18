@@ -69,6 +69,10 @@ independent, read-only verification suite the agent cannot edit.
 
 ## Digital CFD engineer
 
+A clear division of roles between you and the AI agent, paired with an interactive workflow that goes beyond plain chat.
+
+### Division of roles: you make the key decisions, the AI agent handles the CFD
+
 The AI agent eliminates the CFD setup grind (domain, boundaries, numerical schemes, execution, and case-specific
 verification), while leaving the key decisions it cannot make to you.
 
@@ -77,7 +81,19 @@ verification), while leaving the key decisions it cannot make to you.
 | **Define the flow problem:** geometry, operating conditions, and the question you need answered. | **Builds and checks the setup:** domain, boundaries, numerical settings, on-grid geometry checks, and 3D GPU memory checks. |
 | **Approve the setup:** review the domain and boundary preview before any compute starts. | **Quotes accuracy vs. compute:** matches a validated benchmark, estimates accuracy and runtime across grids on your GPU, and flags out-of-scope regimes upfront. |
 | **Decide accuracy vs. runtime:** choose how fast or accurate the answer must be; the agent never decides "good enough" for you. | **Runs and streams progress:** executes on GPU or CPU and streams live force histories and flow animations to your browser. |
-| **Steer or stop anytime:** edit parameters on the live run page, request further refinement, or stop a run. | **Verifies your specific case:** checks coarse-vs-fine sensitivity or three-grid convergence (GCI) and reports results beside benchmark accuracy. |
+| **Steer or stop anytime:** request further refinement, adjust parameters, or stop a run at any point. | **Verifies your specific case:** checks coarse-vs-fine sensitivity or three-grid convergence (GCI) and reports results beside benchmark accuracy. |
+
+### Chat + on-demand GUI: interact by natural language and an on-demand browser GUI
+
+Instead of a static CFD menu tree, every `fluidcraft session` opens an on-demand local browser GUI (the run page) tailored
+to your case and synced in real time with natural-language chat:
+
+- **Natural language chat:** describe your flow problem in plain words, ask questions, adjust physical assumptions, or
+  request custom analyses and plots.
+- **On-demand browser GUI:** adapts to your case with 3D previews, live flow films, and other custom views, plus buttons
+  to run, refine, or stop.
+- **Real-time two-way sync:** chat and GUI share one live session, so every button click, edit, or note on the page is
+  read by the AI agent as your decision, letting you switch seamlessly between typing and clicking.
 
 ## Start in two minutes
 
@@ -93,19 +109,20 @@ With your AI coding agent:
 ```
 git clone https://github.com/scaling-group/FluidCraft
 cd FluidCraft
-./install.sh
-fluidcraft session
+./install.sh          # install package and build CUDA layer (if GPU present)
+fluidcraft session    # start job runner and open the on-demand browser GUI
+# then open your AI coding agent here (Claude Code, Codex, ...) and describe your flow
 ```
 
-`fluidcraft session` prints the address of the run page. Start your agent in the same folder, tell it "Read
-AGENTS.md first", and ask for what you want ([docs/getting-started.md](docs/getting-started.md)). A quick check on
+`fluidcraft session` prints the address of the run page. Start your AI coding agent in the same folder and describe
+what you want to simulate ([docs/getting-started.md](docs/getting-started.md)). A quick check on
 the CPU, without an agent:
 
 ```
 git clone https://github.com/scaling-group/FluidCraft
 cd FluidCraft
-./install.sh --no-cuda
-fluidcraft certify taylor-green-abc --quick
+./install.sh --no-cuda                       # install CPU reference layer only
+fluidcraft certify taylor-green-abc --quick  # run a quick verification check on CPU
 ```
 
 This runs the 2D Taylor-Green vortex and the 3D ABC flow on the reference layer and prints a certificate, in a few
@@ -171,7 +188,7 @@ moving-body FSI, heat transfer, and integration with any AI coding agent.
 - **Heat and buoyancy.** Forced convection, conjugate heat transfer across fluid and solid regions, and Boussinesq
   natural convection, verified on heated cavities, cross-flow cylinders, conjugate steps, and micropillar cooling.
 - **Any AI coding agent.** Works out of the box with Claude Code, Codex, Gemini CLI, or Cursor through shell skills,
-  backed by a live local run page where you can monitor, adjust, or stop any run.
+  paired with an on-demand browser GUI where every button click and parameter edit syncs back to the agent.
 
 The method: a staggered Cartesian grid with an exact projection, Heun's method with a full projection in each stage,
 QUICK convection by default, and bodies immersed by the boundary data immersion method (BDIM).
