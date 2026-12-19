@@ -42,16 +42,16 @@ step-by-step checks against an independent fp64 reference keep every optimizatio
 3D Taylor-Green vortex, Re 1600, 512³ cells, to t* = 10, wall time relative to FluidCraft (51.2 s, median of three
 launches on one H200):
 
-| Code | Grid | Hardware | Relative wall time |
-| --- | --- | --- | --- |
-| FluidCraft | 512³ cells | one H200 | 1× |
-| CaNS 4.3 | 512³ cells | one H200 | 1.4× |
-| WaterLily.jl 1.11 | 512³ cells | one H200 | 4.7× |
-| NekRS v26.0 | 392³ points | one H200 | more than 17× |
-| PyFR 3.1 | 512³ points | one H200 | about 320× |
-| OpenFOAM v2406 | 512³ cells | 16 CPU cores | 2,400× |
+| Code | Method | Grid | Hardware | Relative wall time |
+| --- | --- | --- | --- | --- |
+| FluidCraft | Cartesian FVM + BDIM immersed boundary, multigrid Poisson | 512³ cells | one H200 | 1× |
+| CaNS 4.3 | Cartesian FD + FFT direct Poisson (canonical boxes only) | 512³ cells | one H200 | 1.4× |
+| WaterLily.jl 1.11 | Cartesian FVM + BDIM immersed boundary, multigrid Poisson | 512³ cells | one H200 | 4.7× |
+| NekRS v26.0 | Spectral-element method (SEM), unstructured hex | 392³ points | one H200 | more than 17× |
+| PyFR 3.1 | Flux reconstruction (high-order explicit, Ma 0.1) | 512³ points | one H200 | about 320× |
+| OpenFOAM v2406 | Unstructured body-fitted FVM (PISO) | 512³ cells | 16 CPU cores | 2,400× |
 
-NekRS ran on 392³ points, fewer than 512³, so its factor is a lower bound.
+CaNS uses a specialized FFT-based direct Poisson solver restricted to canonical rectangular domains with standard boundary conditions and cannot handle arbitrary complex or moving immersed geometries; FluidCraft stays 1.4× faster even on CaNS's home turf while supporting general immersed and moving boundaries (and 4.7× faster than WaterLily.jl in the same BDIM class). NekRS ran on 392³ points, fewer than 512³, so its factor is a lower bound.
 
 ### Structured for AI agents to call and extend
 
